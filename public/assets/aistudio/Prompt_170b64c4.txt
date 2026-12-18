@@ -1,0 +1,112 @@
+TASK: Update ONLY the existing map implementation in my STC Forestry App. Do not redesign or remove any other application features.
+
+MAIN OBJECTIVE:
+Display the actual Google Maps satellite imagery as the map background, with the plantation boundary drawn accurately from my supplied GPS KML coordinates.
+
+1. GOOGLE MAPS BACKGROUND
+- Use the official Google Maps JavaScript API.
+- Set mapTypeId: google.maps.MapTypeId.SATELLITE.
+- Use genuine Google satellite imagery, not generated images, SVG backgrounds, illustrations, simulated forests, or decorative tree patterns.
+- Do not use OpenStreetMap tiles or another map provider as the primary background.
+- Do not use terrain or roadmap as the default.
+- The satellite imagery must remain visible underneath all map overlays.
+- Allow the user to switch between Satellite and Hybrid if appropriate.
+- Do not cover the satellite imagery with any opaque background layer.
+
+2. GPS BOUNDARY FROM KML
+- Read the actual uploaded Sample.kml file.
+- Extract every boundary Point Placemark and its coordinates.
+- KML coordinate order is longitude, latitude, altitude.
+- Convert each coordinate correctly into Google Maps format:
+  { lat: latitude, lng: longitude }
+- Preserve the original KML coordinate sequence.
+- Do not sort coordinates by latitude or longitude.
+- Do not generate a convex hull or invent additional boundary points.
+- Remove only consecutive duplicate coordinates when necessary.
+- Check for repeated points and invalid geometry.
+- Connect the GPS points in their original boundary order to create a Google Maps Polygon.
+- Close the polygon automatically.
+- If the coordinates do not form a valid boundary, display a clear error instead of drawing an invented polygon.
+- Do not replace the supplied GPS coordinates with approximate coordinates.
+
+3. BOUNDARY APPEARANCE
+- Boundary outline: bright green (#00FF00).
+- Outline thickness: approximately 4 pixels.
+- Fill colour: green.
+- Fill opacity: approximately 0.20.
+- The real satellite imagery must remain clearly visible through the polygon.
+- The boundary must follow the actual GPS points accurately.
+- Do not draw straight lines or shapes that do not correspond to the supplied GPS boundary.
+
+4. COUPE INFORMATION
+- Display the existing Coupe name near or inside its boundary.
+- Display the calculated area in hectares (ha).
+- Preserve the existing area calculation if the application already has one.
+- Do not invent or hardcode an area value.
+- If a marker such as 13F exists in the existing application data, display it at its actual GPS location.
+- Keep labels readable without hiding the boundary or satellite imagery.
+
+5. MAP CONTROLS
+Provide:
+- Zoom in and zoom out.
+- Fullscreen.
+- Satellite/Hybrid map type selection.
+- Scale bar.
+- Optional current-location control, with permission.
+- Fit-to-boundary control that automatically frames the complete plantation boundary.
+
+6. INITIAL MAP POSITION
+- Automatically calculate the centre of the actual boundary coordinates.
+- Set the initial map centre to that location.
+- Automatically choose a suitable zoom level so the complete boundary is visible.
+- Do not use a fixed unrelated location.
+- Do not zoom so far out that the plantation boundary becomes too small.
+
+7. EXISTING APPLICATION MUST BE PRESERVED
+- Inspect the existing application before making changes.
+- Do not rebuild the application from scratch.
+- Do not remove or modify existing forms, reports, login, data storage, GPS collection, calculations, navigation, buttons, or other modules.
+- Do not change existing database structures or stored records.
+- Do not change the existing application design outside the map section.
+- Keep all existing functionality working.
+- Do not replace the existing KML data with sample coordinates.
+
+8. API KEY AND SECURITY
+- Use the Google Maps JavaScript API with a configurable API key.
+- Do not invent an API key.
+- Do not insert any previously exposed API key.
+- Read the key from the appropriate environment/configuration setting for the existing project.
+- Never print the key in logs or display it in the UI.
+- Explain exactly where I should configure the new key.
+- Use an appropriately restricted Maps JavaScript API key.
+- Do not weaken or remove existing API restrictions.
+
+9. MAP LOADING AND ERROR HANDLING
+- Show a clear loading indicator while Google Maps loads.
+- Display a readable error if the API key is invalid, billing is unavailable, the API is disabled, or the network is unavailable.
+- Do not silently fall back to a fake map.
+- If Google Maps fails, show a clear message explaining the reason.
+- Ensure the map resizes correctly on mobile and desktop.
+- Prevent the map from being hidden behind other application components.
+
+10. TESTING AND DELIVERY
+- Test the map using the actual Sample.kml coordinates.
+- Confirm that the satellite background is genuine Google Maps imagery.
+- Confirm that the boundary follows the GPS points in their original order.
+- Confirm that the complete polygon is visible at initial loading.
+- Check that the map works on mobile and desktop.
+- Check that all existing application modules still work.
+- Do not claim that testing succeeded unless it was actually performed.
+
+Before changing code, inspect the current project structure and identify the existing map component and GPS/KML data source.
+
+After making the changes, provide:
+1. A summary of exactly what was changed.
+2. Any required API configuration steps.
+3. Any remaining errors or limitations.
+4. The complete updated project files or ZIP.
+
+IMPORTANT:
+The required visual result must resemble my supplied Google Maps satellite screenshot: genuine satellite imagery, a bright green GPS plantation boundary, the actual surrounding forest and roads, and the existing Coupe information.
+
+Do not produce the artificial green forest background with repeated tree symbols that appeared in the previous version

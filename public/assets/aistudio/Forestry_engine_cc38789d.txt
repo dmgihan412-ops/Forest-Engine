@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=5.0,user-scalable=yes"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="STC Forestry"/>
+<meta name="theme-color" content="#065f46"/>
+<meta name="color-scheme" content="light"/>
+<title>State Timber Corporation - Forestry Data Processing Engine</title>
+<script>
+(function(){
+  try{
+    var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#065f46"/><circle cx="96" cy="96" r="64" fill="#ffffff"/><text x="96" y="109" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="48" fill="#065f46">STC</text></svg>';
+    var iconUrl='data:image/svg+xml;base64,'+btoa(svg);
+    var manifest={id:'./',name:'State Timber Corporation Forestry Engine',short_name:'STC Forestry',display:'standalone',start_url:'./',theme_color:'#065f46',background_color:'#0f172a',icons:[{src:iconUrl,sizes:'192x192',type:'image/svg+xml',purpose:'any'}]};
+    var mLink=document.createElement('link');mLink.rel='manifest';mLink.href='data:application/manifest+json;charset=utf-8,'+encodeURIComponent(JSON.stringify(manifest));
+    document.head.appendChild(mLink);
+  }catch(e){}
+})();
+</script>
+<style>
+:root{color-scheme:light}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:#e0e0e0;color:#0f172a;color-scheme:light;-webkit-tap-highlight-color:transparent}
+input,select,textarea{color-scheme:light;caret-color:#2563eb}
+input[type="number"]::-webkit-outer-spin-button,input[type="number"]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input[type="number"]{-moz-appearance:textfield}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+/* Top Header (#2c3e50) */
+.app-header{background:#2c3e50;color:#fff;border-bottom:1px solid #334155;box-shadow:0 4px 12px rgba(0,0,0,.2);z-index:30}
+@media(min-width:768px){.app-header{position:sticky;top:0}}
+.header-inner{max-width:1440px;margin:0 auto;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-logo{width:40px;height:40px;border-radius:50%;background:#fff;border:2px solid #34d399;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:#065f46;flex-shrink:0}
+.brand-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.brand-title{font-size:16px;font-weight:800;color:#fff;margin:0}
+.badge-engine{background:rgba(74,222,128,.18);color:#86efac;border:1px solid rgba(74,222,128,.35);font-size:10px;font-weight:800;padding:2px 7px;border-radius:5px;text-transform:uppercase;letter-spacing:.04em}
+.badge-device{background:#1e293b;color:#cbd5e1;border:1px solid #475569;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px}
+.summary-pills{display:none;gap:8px;align-items:center}
+@media(min-width:1120px){.summary-pills{display:flex}}
+.summary-pill{background:rgba(255,255,255,.1);border-left:4px solid #4ade80;padding:5px 10px;border-radius:6px}
+.summary-pill small{display:block;font-size:9px;text-transform:uppercase;opacity:.75;font-weight:800}
+.summary-pill span{font-size:12px;font-weight:700}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.btn{border:1px solid transparent;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;color:#fff;background:#334155;text-decoration:none;transition:background .15s,transform .1s}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-green{background:#16a34a}.btn-green:hover{background:#15803d}
+.btn-emerald{background:#059669;border-color:rgba(52,211,153,.4)}.btn-emerald:hover{background:#047857}
+.btn-sky{background:#0284c7}.btn-sky:hover{background:#0369a1}
+.btn-amber{background:#d97706}.btn-amber:hover{background:#b45309}
+.btn-slate{background:#334155;border-color:#64748b}.btn-slate:hover{background:#475569}
+.btn-glass{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.22)}.btn-glass:hover{background:rgba(255,255,255,.22)}
+.btn-warn-pill{background:rgba(245,158,11,.22);color:#fde68a;border-color:rgba(251,191,36,.45)}
+.btn-ok-pill{background:rgba(34,197,94,.2);color:#86efac;border-color:rgba(74,222,128,.4)}
+.btn-red{background:#dc2626}.btn-red:hover{background:#b91c1c}
+.btn-light{background:#f1f5f9;color:#1e293b;border-color:#cbd5e1}.btn-light:hover{background:#e2e8f0}
+
+/* Sub-Nav */
+.nav-bar{display:none;background:#243342;border-bottom:1px solid #334155;padding:7px 14px}
+@media(min-width:640px){.nav-bar{display:block}}
+.nav-inner{max-width:1440px;margin:0 auto;display:flex;gap:6px}
+.tab-btn{background:transparent;color:#cbd5e1;border:none;border-radius:8px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer}
+.tab-btn:hover{background:rgba(255,255,255,.1);color:#fff}
+.tab-btn.active{background:#16a34a;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+
+/* Workspace & Stepper */
+.main-wrap{width:100%;max-width:1440px;margin:10px auto 110px auto;padding:0 10px}
+@media(min-width:640px){.main-wrap{margin:14px auto 40px auto;padding:0 16px}}
+.stepper-bar{background:#2c3e50;color:#fff;padding:14px 16px;border-radius:12px;border:1px solid #334155;box-shadow:0 4px 12px rgba(15,23,42,.15);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.step-pills{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:rgba(15,23,42,.55);padding:5px;border-radius:9px;border:1px solid #334155}
+.step-btn{border:none;background:transparent;color:#cbd5e1;font-size:12px;font-weight:700;padding:7px 12px;border-radius:6px;cursor:pointer}
+.step-btn.active{background:#16a34a;color:#fff}
+
+/* Cards & Form Controls */
+.card{background:#fff;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 2px 8px rgba(15,23,42,.08);overflow:hidden;margin-bottom:16px}
+.card-body{padding:16px}
+.section-head{border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.section-head h3{margin:0;font-size:15px;font-weight:800;text-transform:uppercase;color:#0f172a}
+.step-badge{background:#dcfce7;color:#166534;border:1px solid #86efac;font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.field label{display:block;font-size:13px;font-weight:700;color:#1e293b;margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;padding:10px 12px;border:2px solid #cbd5e1;border-radius:8px;font-size:14px;font-weight:600;background:#fff;color:#0f172a}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,.2)}
+
+/* Plots, Pinus Slope Guide, Stratification, Boundary Map */
+.plot-bar{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:12px 14px;margin-bottom:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.plot-pill{padding:7px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;font-size:12px;font-weight:700;cursor:pointer;color:#334155}
+.plot-pill.active{background:#16a34a;color:#fff;border-color:#15803d}
+.plot-pill.is-nil:not(.active){background:#fffbeb;color:#92400e;border-color:#fcd34d}
+.pinus-guide{background:#fffbeb;border:2px solid #fcd34d;border-radius:12px;padding:14px;margin-bottom:14px}
+.gps-box{background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;padding:10px 12px;margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:12px}
+.gps-status-badge{display:inline-block;margin-top:5px;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700}
+.gps-status-loading{background:#e0f2fe;color:#075985;border:1px solid #7dd3fc}
+.gps-status-success{background:#dcfce7;color:#166534;border:1px solid #86efac}
+.gps-status-error{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+
+.boundary-grid{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:980px){.boundary-grid{grid-template-columns:5fr 7fr}}
+.area-live-card{background:#064e3b;color:#fff;border:1px solid #047857;border-radius:12px;padding:12px}
+.area-live-val{font-size:24px;font-weight:900;color:#fcd34d;line-height:1.15;margin-top:2px}
+.area-subgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(167,243,208,.25)}
+.area-subcell{background:rgba(2,44,34,.55);border-radius:6px;padding:5px 7px;font-size:11px}
+.map-viewport{position:relative;width:100%;aspect-ratio:760/460;min-height:310px;border-radius:12px;border:2px solid #cbd5e1;background:#0f172a;overflow:hidden;user-select:none}
+.map-badge-area{position:absolute;top:10px;right:10px;z-index:8;background:rgba(6,78,59,.95);color:#fff;border:1px solid #059669;border-radius:8px;padding:5px 9px;font-size:11px;font-weight:800}
+.nav-hud{background:#0f172a;color:#fff;border:2px solid #0ea5e9;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 6px 18px rgba(15,23,42,.2)}
+
+/* Tree Measurement Panel */
+.dark-bar{background:#2c3e50;color:#fff;padding:12px 14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.stat-chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:4px 10px;font-size:12px}
+.fast-banner{background:#fffbeb;border-top:1px solid #fde68a;border-bottom:1px solid #fde68a;padding:10px 14px;font-size:12px;color:#78350f;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.tree-cards{display:grid;grid-template-columns:1fr;gap:10px;padding:10px;background:#f1f5f9}
+.tree-card{background:#fff;border:2px solid #cbd5e1;border-radius:11px;padding:12px;scroll-margin-top:24px;scroll-margin-bottom:185px}
+.tree-card.is-active-card{border-color:#2563eb!important;background:#eff6ff!important;box-shadow:0 4px 14px rgba(37,99,235,.22)}
+.tree-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;flex-wrap:wrap;font-size:12px}
+.tree-badge{background:#0f172a;color:#fff;font-weight:800;padding:4px 10px;border-radius:7px;font-size:13px}
+.tree-card.is-active-card .tree-badge{background:#2563eb}
+.card-cursor-pill{display:none;background:#2563eb;color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;text-transform:uppercase}
+.tree-card.is-active-card .card-cursor-pill{display:inline-block}
+.tree-inputs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field-label-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.field-label-row label{margin:0!important;font-size:12px}
+.cursor-tag{display:none;background:#2563eb;color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:4px;text-transform:uppercase}
+.cursor-tag.visible{display:inline-block}
+.dbh-input,.ht-input{scroll-margin-top:70px;scroll-margin-bottom:195px;text-align:center;font-size:20px!important;font-weight:800!important;min-height:52px}
+.dbh-input{background:#fefce8!important;border:2px solid #f59e0b!important}
+.ht-input{background:#f0fdf4!important;border:2px solid #10b981!important}
+.dbh-input:focus,.ht-input:focus,.dbh-input.is-cursor,.ht-input.is-cursor{background:#fff!important;border:3px solid #2563eb!important;box-shadow:0 0 0 4px rgba(37,99,235,.3)!important;outline:none!important}
+.extra-toggle-btn{margin-top:8px;background:#f8fafc;color:#475569;border:1px solid #cbd5e1;border-radius:7px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.extra-toggle-btn.has-data{background:#fef3c7;color:#92400e;border-color:#f59e0b}
+.extra-box{margin-top:8px;padding:9px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;display:flex;flex-direction:column;gap:8px}
+
+.tree-table-wrap{overflow-x:auto;padding:10px}
+.tree-table{width:100%;border-collapse:collapse;font-size:13px;text-align:center}
+.tree-table th,.tree-table td{border:1px solid #cbd5e1;padding:4px}
+.tree-table th{background:#f1f5f9;font-weight:800;padding:7px 4px}
+.tree-table .split-col{border-left:2px solid #475569!important}
+.tree-table input[type="number"]{width:100%;padding:8px 4px!important;min-height:42px!important;border-radius:6px;font-size:16px!important}
+.tree-table input[type="text"]{width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px}
+
+/* Floating Cursor HUD */
+.cursor-hud{position:fixed;bottom:58px;left:8px;right:8px;z-index:46;background:#1d4ed8;color:#fff;border:1px solid #60a5fa;border-radius:10px;padding:8px 12px;box-shadow:0 8px 20px rgba(15,23,42,.35);display:none;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:700}
+.cursor-hud.visible{display:flex}
+@media(min-width:768px){.cursor-hud{left:auto;right:16px;bottom:16px;max-width:400px}}
+
+/* Modals */
+.modal-backdrop{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.65);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal-box{background:#fff;border-radius:14px;max-width:560px;width:100%;box-shadow:0 20px 40px rgba(0,0,0,.3);overflow:hidden;border:1px solid #cbd5e1}
+.modal-head{padding:14px 16px;display:flex;justify-content:space-between;align-items:center;color:#fff;font-weight:800}
+.modal-body{padding:16px;max-height:68vh;overflow-y:auto}
+.modal-foot{padding:12px 16px;background:#f1f5f9;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:8px}
+
+/* Official A4 Forms */
+.stc-form-container{width:100%;max-width:210mm;margin:0 auto 18px auto;background:#fff;color:#000;padding:10mm 12mm;border:1px solid #94a3b8;box-shadow:0 4px 16px rgba(0,0,0,.12);font-family:"Times New Roman",Times,serif;font-size:10.5pt;line-height:1.24;overflow-x:hidden}
+.stc-form-container table{width:100%;border-collapse:collapse;table-layout:fixed}
+.stc-form-container th,.stc-form-container td{border:1px solid #000;padding:4px 5px;vertical-align:middle;overflow-wrap:anywhere;word-break:break-word}
+.stc-form-container .split-border{border-left:2px solid #000!important}
+.stc-title-center{text-align:center;font-weight:bold}
+.stc-section-bar{background:#e5e7eb;font-weight:bold;padding:4px 6px;border:1px solid #000;border-bottom:none;font-size:10pt}
+.stc-fill-section{display:flex;flex-direction:column;min-height:0}
+.stc-fill-table-wrap{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+.stc-fill-table{flex:1 1 auto;height:100%}
+.sig-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px;font-size:9.5pt;flex:1 1 auto}
+.sig-box{border:1px solid #000;padding:7px;min-height:70px;height:100%;display:flex;flex-direction:column;justify-content:space-between}
+@media screen and (min-width:769px){.stc-form-container{min-height:294mm;display:flex;flex-direction:column;justify-content:space-between;gap:6px}}
+@media screen and (max-width:768px){
+  .stc-form-container{padding:10px 8px!important;font-size:8pt!important;display:block!important;min-height:0!important}
+  .stc-form-container th,.stc-form-container td{padding:2px!important;font-size:7.5pt!important}
+  .stc-fill-table{height:auto!important}
+  .sig-grid{grid-template-columns:repeat(2,1fr);margin-top:10px}
+}
+
+/* Offline & Mobile Sticky Dock */
+.offline-pill{position:fixed;bottom:64px;left:12px;z-index:50;background:#d97706;color:#fff;font-size:11px;font-weight:800;padding:5px 10px;border-radius:7px;display:none}
+.mobile-dock{position:fixed;bottom:0;left:0;right:0;background:#0f172a;border-top:1px solid #334155;display:flex;justify-content:space-around;padding:7px 4px;z-index:45}
+.dock-btn{background:none;border:none;color:#94a3b8;font-size:11px;font-weight:800;padding:5px 14px;cursor:pointer}
+.dock-btn.active{color:#34d399}
+@media(min-width:640px){.mobile-dock{display:none}.offline-pill{bottom:14px}}
+
+@media print{
+  html,body{width:100%!important;height:auto!important;background:#fff!important;margin:0!important;padding:0!important}
+  .no-print{display:none!important}
+  .main-wrap{margin:0!important;padding:0!important;max-width:100%!important}
+  .stc-form-container{display:flex!important;flex-direction:column!important;justify-content:space-between!important;gap:5px!important;width:100%!important;max-width:100%!important;height:277mm!important;min-height:277mm!important;max-height:277mm!important;padding:0!important;border:none!important;box-shadow:none!important;margin:0!important;font-size:10pt!important;page-break-after:always;break-after:page}
+  .stc-form-container:last-child{page-break-after:auto;break-after:auto}
+  .stc-form-container.is-dense-plots th,.stc-form-container.is-dense-plots td{padding:2px 3px!important;font-size:8.5pt!important}
+  .stc-form-container th,.stc-form-container td{padding:3px 4px!important}
+  .sig-box{min-height:60px!important;padding:5px 7px!important}
+  *{color:#000!important;text-shadow:none!important;box-shadow:none!important}
+  table,th,td{border-color:#000!important}
+  @page{size:A4 portrait;margin:8mm}
+}
+</style>
+</head>
+<body>
+
+<header class="app-header no-print">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-logo">STC</div>
+      <div>
+        <div class="brand-row">
+          <h1 class="brand-title">State Timber Corporation</h1>
+          <span class="badge-engine">STC Forestry Engine</span>
+          <span class="badge-device" id="device-badge">Desktop View</span>
+        </div>
+        <div style="font-size:11px;color:#cbd5e1;">Timber Sample Survey Processing &amp; Official A4 Report Generator</div>
+      </div>
+    </div>
+    <div class="summary-pills" id="header-pills"></div>
+    <div class="toolbar">
+      <button class="btn btn-emerald" onclick="saveSurveyJson()">Save Survey</button>
+      <label class="btn btn-slate" style="cursor:pointer;">Load Survey<input type="file" accept=".json" onchange="loadSurveyJson(event)" style="display:none;"/></label>
+      <button id="validation-btn" class="btn btn-warn-pill" onclick="openModal('validation')"></button>
+      <button class="btn btn-glass" onclick="openModal('officers')">Survey Officers</button>
+      <button class="btn btn-amber" onclick="shareWhatsApp()">WhatsApp PDF</button>
+      <button id="hdr-pdf-btn" class="btn btn-green" onclick="downloadPdfReport()">Download PDF</button>
+      <button class="btn btn-glass" onclick="window.print()">Print</button>
+      <button class="btn btn-red" onclick="resetSurvey()">New</button>
+    </div>
+  </div>
+  <div id="pdf-notice-bar" style="display:none;background:#065f46;color:#fff;padding:8px 14px;font-size:12px;font-weight:700;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid #10b981;"></div>
+  <nav class="nav-bar">
+    <div class="nav-inner">
+      <button class="tab-btn active" id="tab-wizard" onclick="switchTab('wizard')">Survey Data Entry</button>
+      <button class="tab-btn" id="tab-print" onclick="switchTab('print')">A4 Forms Print View</button>
+    </div>
+  </nav>
+</header>
+
+<main class="main-wrap" id="app-root"></main>
+<div id="modal-root"></div>
+<div id="offline-pill" class="offline-pill no-print">Offline Mode - Saved Locally</div>
+<div id="cursor-hud" class="cursor-hud no-print"></div>
+
+<nav class="mobile-dock no-print">
+  <button class="dock-btn active" id="dock-wizard" onclick="switchTab('wizard')">Data Entry</button>
+  <button class="dock-btn" id="dock-print" onclick="switchTab('print')">A4 Report</button>
+</nav>
+
+<script>
+const STORAGE_KEY = 'stc_saved_forest_survey_standalone';
+const WGS84_RADIUS_M = 6378137;
+const M3_TO_FT3 = 35.3146667;
+const DEMO_BOUNDARY = [
+  {lat:6.45382,lng:80.40215,easting:'158901',northing:'139529'},
+  {lat:6.45565,lng:80.40482,easting:'159197',northing:'139731'},
+  {lat:6.45475,lng:80.40674,easting:'159409',northing:'139631'},
+  {lat:6.45218,lng:80.40618,easting:'159347',northing:'139347'},
+  {lat:6.45132,lng:80.40365,easting:'159067',northing:'139252'},
+  {lat:6.45245,lng:80.40182,easting:'158865',northing:'139377'}
+];
+const $ = id => document.getElementById(id);
+
+function updateDeviceAndOnline() {
+  const w = window.innerWidth;
+  if ($('device-badge')) $('device-badge').textContent = w < 640 ? 'Mobile View' : w < 1024 ? 'Tablet View' : 'Desktop View';
+  if ($('offline-pill')) $('offline-pill').style.display = navigator.onLine ? 'none' : 'block';
+}
+window.addEventListener('resize', updateDeviceAndOnline);
+window.addEventListener('online', updateDeviceAndOnline);
+window.addEventListener('offline', updateDeviceAndOnline);
+
+function createEmptySignatures() {
+  return { coupeOfficer1:{name:'',date:'',signature:''}, coupeOfficer2:{name:'',date:'',signature:''}, assistantRegionalManager:{name:'',date:'',signature:''}, deputyRegionalManager:{name:'',date:'',signature:''} };
+}
+
+function createEmptyPlot(plotNo) {
+  return {
+    id:'plot-'+plotNo+'-'+Date.now()+'-'+Math.floor(Math.random()*1000),
+    plotNo, plotRadiusM:12.62, slopeDegrees:10, formFactor:0.5, isNillPlot:false, easting:'', northing:'', stratumId:'',
+    trees:Array.from({length:30},(_,i)=>({treeNo:i+1,dbhCm:null,heightM:null,isDamaged:false,remarks:'',basalAreaM2:0,timberVolumeM3:0}))
+  };
+}
+
+function createDefaultPinusStrata(ext) {
+  const half = Number((Math.max(1, Number(ext)||10)/2).toFixed(2));
+  return [
+    { id:'stratum-a', name:'Stratum A: Straight / Flat Trees', areaHa:half, formFactor:0.45, barkDeductionPct:12, slopeDegrees:0 },
+    { id:'stratum-b', name:'Stratum B: Curved / Slope Trees', areaHa:Number((Math.max(1, Number(ext)||10)-half).toFixed(2)), formFactor:0.35, barkDeductionPct:15, slopeDegrees:20 }
+  ];
+}
+
+let state = {
+  activeTab:'wizard', wizardStep:'topics', currentPlotIdx:0,
+  treeViewMode:window.innerWidth<768?'vertical':'table',
+  showWgsConverter:false, pinusSlopeInput:'0', activeModal:null, activeCursor:null, expandedExtras:{},
+  gpsStatus:{type:'idle',text:''},
+  boundaryCoordMode:'epsg5234', mapLayer:'satellite', mapZoom:1, mapPanX:0, mapPanY:0,
+  boundaryCoordText:'', desiredPlotCount:4, routeStartPlotNo:1, selectedMapPlotNo:null, navStepIdx:0,
+  boundaryNotice:'', isLiveTracking:false,
+  blockInfo:{
+    division:'', range:'', beat:'', plantation:'', block:'', subBlock:'', primarySpecies:'Teak', otherSpecies:'',
+    extentHa:10.0, fellingSystem:'Clear Felling System', clearFelling:'Yes',
+    pinusStratificationEnabled:false, pinusStrata:createDefaultPinusStrata(10),
+    boundaryCoords:[], plannedPlots:[], userStartLocation:null, boundaryFinalized:false, signatures:createEmptySignatures()
+  },
+  plots:[createEmptyPlot(1)]
+};
+const autoGpsAttempted = new Set();
+let liveWatchId = null;
+
+function formatBoundaryText(coords, mode) {
+  return (coords||[]).map(c => {
+    if ((mode||'epsg5234')==='epsg5234' && c.easting && c.northing) return `${c.easting}, ${c.northing}`;
+    return `${c.lat}, ${c.lng}`;
+  }).join('\n');
+}
+
+(function restoreSaved(){
+  try {
+    const p = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (p && p.blockInfo && Array.isArray(p.plots) && p.plots.length) {
+      state.blockInfo = { ...state.blockInfo, ...p.blockInfo };
+      if (!Array.isArray(state.blockInfo.pinusStrata) || !state.blockInfo.pinusStrata.length) state.blockInfo.pinusStrata = createDefaultPinusStrata(state.blockInfo.extentHa);
+      if (!Array.isArray(state.blockInfo.boundaryCoords)) state.blockInfo.boundaryCoords = [];
+      if (!Array.isArray(state.blockInfo.plannedPlots)) state.blockInfo.plannedPlots = [];
+      state.boundaryCoordText = formatBoundaryText(state.blockInfo.boundaryCoords, state.boundaryCoordMode);
+      state.plots = p.plots;
+    }
+  } catch (e) {}
+})();
+
+function persistLocal() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ blockInfo: state.blockInfo, plots: state.plots })); } catch (e) {}
+  updateHeaderStatus();
+}
+
+function enrichBoundaryFromWgs84(lat, lng) {
+  const cLat = Number(Number(lat).toFixed(6)), cLng = Number(Number(lng).toFixed(6));
+  const inLK = cLat>=5.5 && cLat<=10.2 && cLng>=79.2 && cLng<=82.2;
+  const g = inLK ? convertWgs84ToEpsg5234(cLat, cLng) : null;
+  return { lat:cLat, lng:cLng, easting:g?g.easting:undefined, northing:g?g.northing:undefined };
+}
+
+function enrichBoundaryFromEpsg5234(eIn, nIn) {
+  const eInt = Math.round(parseFloat(eIn)), nInt = Math.round(parseFloat(nIn));
+  if (isNaN(eInt) || isNaN(nInt) || eInt<10000 || eInt>700000 || nInt<10000 || nInt>700000) return null;
+  const ll = convertEpsg5234ToWgs84(eInt, nInt);
+  if (!ll || isNaN(ll.lat) || isNaN(ll.lon)) return null;
+  return { lat:ll.lat, lng:ll.lon, easting:String(eInt), northing:String(nInt) };
+}
+
+/* Exact Boundary Polygon Area (WGS84 R = 6,378,137 m + Shoelace Formula; supports EPSG:5234 E/N & WGS84 Lat/Lng) */
+function parseBoundaryCoordsText(raw) {
+  const out = [];
+  String(raw||'').split(/\r?\n/).forEach(line => {
+    const cleaned = line.replace(/(?:easting|northing|lat|lng|lon|e|n)\s*[:=]?/gi,' ').replace(/[°NSWEnswe]/g,'').trim();
+    const parts = cleaned.split(/[,\t;\s/|]+/).map(s=>s.trim()).filter(Boolean);
+    if (parts.length < 2) return;
+    const v1 = parseFloat(parts[0]), v2 = parseFloat(parts[1]);
+    if (isNaN(v1) || isNaN(v2)) return;
+    if (Math.abs(v1) > 90 || Math.abs(v2) > 180) {
+      const pt = enrichBoundaryFromEpsg5234(v1, v2);
+      if (pt) out.push(pt);
+    } else if (v1 >= -90 && v1 <= 90 && v2 >= -180 && v2 <= 180) {
+      out.push(enrichBoundaryFromWgs84(v1, v2));
+    }
+  });
+  return out;
+}
+
+function getBoundaryCentroid(coords) {
+  if (!coords || !coords.length) return { lat:6.85, lng:80.5 };
+  let sLat=0, sLng=0;
+  coords.forEach(c => { sLat += c.lat; sLng += c.lng; });
+  return { lat:sLat/coords.length, lng:sLng/coords.length };
+}
+
+function calculatePolygonMetrics(coords) {
+  const n = coords ? coords.length : 0;
+  const centroid = getBoundaryCentroid(coords);
+  if (n < 3) return { areaM2:0, areaHa:0, areaAcres:0, perimeterM:0, pointCount:n, centroid };
+  const d2r = Math.PI / 180;
+  const meanLatRad = centroid.lat * d2r;
+  const latRad0 = centroid.lat * d2r;
+  const lonRad0 = centroid.lng * d2r;
+  const cosMeanLat = Math.cos(meanLatRad);
+  const pts = coords.map(c => ({
+    x: WGS84_RADIUS_M * ((c.lng * d2r) - lonRad0) * cosMeanLat,
+    y: WGS84_RADIUS_M * ((c.lat * d2r) - latRad0)
+  }));
+  let twiceArea = 0, perimeterM = 0;
+  for (let i=0; i<pts.length; i++) {
+    const j = (i+1) % pts.length;
+    twiceArea += (pts[i].x * pts[j].y) - (pts[j].x * pts[i].y);
+    perimeterM += Math.hypot(pts[j].x - pts[i].x, pts[j].y - pts[i].y);
+  }
+  const areaM2 = 0.5 * Math.abs(twiceArea);
+  const areaHa = areaM2 / 10000;
+  return { areaM2, areaHa, areaAcres:areaHa * 2.47105381, perimeterM, pointCount:n, centroid };
+}
+
+function latLngToXY(pt, origin) {
+  const d2r = Math.PI/180;
+  return {
+    x: WGS84_RADIUS_M * ((pt.lng*d2r) - (origin.lng*d2r)) * Math.cos(origin.lat*d2r),
+    y: WGS84_RADIUS_M * ((pt.lat*d2r) - (origin.lat*d2r))
+  };
+}
+function xyToLatLng(xy, origin) {
+  const d2r = Math.PI/180;
+  return {
+    lat: Number((origin.lat + (xy.y / WGS84_RADIUS_M) * (180 / Math.PI)).toFixed(6)),
+    lng: Number((origin.lng + (xy.x / (WGS84_RADIUS_M * Math.max(1e-6, Math.cos(origin.lat*d2r)))) * (180 / Math.PI)).toFixed(6))
+  };
+}
+function haversineM(a, b) {
+  const d2r=Math.PI/180, dLat=(b.lat-a.lat)*d2r, dLng=(b.lng-a.lng)*d2r;
+  const h = Math.sin(dLat/2)**2 + Math.cos(a.lat*d2r)*Math.cos(b.lat*d2r)*(Math.sin(dLng/2)**2);
+  return 2 * WGS84_RADIUS_M * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+function isPointInPoly(pt, poly) {
+  let inside = false;
+  for (let i=0, j=poly.length-1; i<poly.length; j=i++) {
+    const xi=poly[i].x, yi=poly[i].y, xj=poly[j].x, yj=poly[j].y;
+    if (((yi>pt.y)!==(yj>pt.y)) && (pt.x < ((xj-xi)*(pt.y-yi))/(yj-yi+1e-12)+xi)) inside = !inside;
+  }
+  return inside;
+}
+function distToEdges(pt, poly) {
+  let minD = Infinity;
+  for (let i=0; i<poly.length; i++) {
+    const a=poly[i], b=poly[(i+1)%poly.length], dx=b.x-a.x, dy=b.y-a.y, l2=dx*dx+dy*dy;
+    const t = l2>1e-9 ? Math.max(0, Math.min(1, ((pt.x-a.x)*dx+(pt.y-a.y)*dy)/l2)) : 0;
+    const d = Math.hypot(pt.x-(a.x+t*dx), pt.y-(a.y+t*dy));
+    if (d < minD) minD = d;
+  }
+  return minD;
+}
+
+function generateOptimalInteriorPlots(coords, count) {
+  if (!coords || coords.length < 3 || count <= 0) return [];
+  const N = Math.min(50, Math.max(1, Math.round(count))), origin = getBoundaryCentroid(coords);
+  const poly = coords.map(c => latLngToXY(c, origin));
+  let minX=Infinity, maxX=-Infinity, minY=Infinity, maxY=-Infinity;
+  poly.forEach(p => { if(p.x<minX)minX=p.x; if(p.x>maxX)maxX=p.x; if(p.y<minY)minY=p.y; if(p.y>maxY)maxY=p.y; });
+  const w=Math.max(1,maxX-minX), h=Math.max(1,maxY-minY), steps=Math.max(32, Math.min(60, Math.ceil(Math.sqrt(N*100))));
+  const cands = [];
+  for (let ix=0; ix<=steps; ix++) {
+    const x = minX + ((ix+0.5)/(steps+1))*w;
+    for (let iy=0; iy<=steps; iy++) {
+      const y = minY + ((iy+0.5)/(steps+1))*h, pt = {x,y};
+      if (isPointInPoly(pt, poly)) cands.push({x, y, edgeDist:distToEdges(pt, poly)});
+    }
+  }
+  if (!cands.length) cands.push({x:0, y:0, edgeDist:0});
+  const buf12 = cands.filter(c=>c.edgeDist>=12.62), pool = buf12.length>=N*3 ? buf12 : cands;
+  const sorted = [...pool].sort((a,b)=>b.edgeDist-a.edgeDist);
+  let centers = [{x:sorted[0].x, y:sorted[0].y}];
+  while (centers.length < Math.min(N, pool.length)) {
+    let best=pool[0], bestD=-1;
+    for (const cd of pool) {
+      let md=Infinity;
+      for (const ct of centers) { const d=Math.hypot(cd.x-ct.x, cd.y-ct.y); if(d<md) md=d; }
+      if (md > bestD) { bestD=md; best=cd; }
+    }
+    centers.push({x:best.x, y:best.y});
+  }
+  while (centers.length < N) centers.push({...pool[centers.length%pool.length]});
+  if (pool.length >= N*2) {
+    for (let it=0; it<10; it++) {
+      const cls = Array.from({length:N},()=>[]);
+      for (const pt of pool) {
+        let bi=0, bd=Infinity;
+        for (let i=0; i<centers.length; i++) { const d=(pt.x-centers[i].x)**2+(pt.y-centers[i].y)**2; if(d<bd){bd=d;bi=i;} }
+        cls[bi].push(pt);
+      }
+      centers = centers.map((prev,i)=>{
+        const cl=cls[i]; if(!cl.length) return prev;
+        const cx=cl.reduce((s,p)=>s+p.x,0)/cl.length, cy=cl.reduce((s,p)=>s+p.y,0)/cl.length;
+        if (isPointInPoly({x:cx,y:cy}, poly)) return {x:cx,y:cy};
+        return {x:cl[0].x,y:cl[0].y};
+      });
+    }
+  }
+  centers.sort((a,b)=>Math.abs(b.y-a.y)>25 ? b.y-a.y : a.x-b.x);
+  return computeShortestRoute(centers.map((xy,idx)=>{
+    const ll = xyToLatLng(xy, origin);
+    const gr = (ll.lat>=5.5&&ll.lat<=10.2&&ll.lng>=79.2&&ll.lng<=82.2) ? convertWgs84ToEpsg5234(ll.lat, ll.lng) : null;
+    return { plotNo:idx+1, lat:ll.lat, lng:ll.lng, easting:gr?gr.easting:'', northing:gr?gr.northing:'', visitOrder:idx+1, distanceFromPrevM:0 };
+  }), 1).orderedPlots;
+}
+
+function calcBearingDeg(from, to) {
+  const d2r=Math.PI/180, lat1=from.lat*d2r, lat2=to.lat*d2r, dLng=(to.lng-from.lng)*d2r;
+  const y=Math.sin(dLng)*Math.cos(lat2), x=Math.cos(lat1)*Math.sin(lat2)-Math.sin(lat1)*Math.cos(lat2)*Math.cos(dLng);
+  return ((Math.atan2(y,x)*180)/Math.PI + 360) % 360;
+}
+function bearingToDir(deg) { return ['N','NE','E','SE','S','SW','W','NW'][Math.round(deg/45)%8]; }
+
+function computeShortestRoute(plots, startPlotNo, userStart) {
+  if (!plots || !plots.length) return { orderedPlots:[], totalDistanceM:0, startLegDistanceM:0, startBearingDeg:null, startCompassDir:'—', totalWithUserM:0 };
+  if (plots.length === 1) {
+    const p=plots[0], sLeg=userStart?haversineM(userStart,p):0, sBrg=userStart?calcBearingDeg(userStart,p):null;
+    return { orderedPlots:[{...p, visitOrder:1, distanceFromPrevM:sLeg}], totalDistanceM:0, startLegDistanceM:sLeg, startBearingDeg:sBrg, startCompassDir:sBrg!==null?bearingToDir(sBrg):'—', totalWithUserM:sLeg };
+  }
+  const rem = [...plots];
+  let tour = [];
+  if (userStart) {
+    let bi=0, bd=Infinity;
+    for(let i=0;i<rem.length;i++){const d=haversineM(userStart,rem[i]);if(d<bd){bd=d;bi=i;}}
+    tour = [rem.splice(bi,1)[0]];
+  } else {
+    const sIdx = startPlotNo ? Math.max(0, rem.findIndex(p=>p.plotNo===startPlotNo)) : 0;
+    tour = [rem.splice(sIdx,1)[0]];
+  }
+  while (rem.length) {
+    const last = tour[tour.length-1]; let bi=0, bd=Infinity;
+    for (let i=0; i<rem.length; i++) { const d=haversineM(last,rem[i]); if(d<bd){bd=d;bi=i;} }
+    tour.push(rem.splice(bi,1)[0]);
+  }
+  const minI = userStart ? 0 : 1;
+  let imp=true, g=0;
+  while (imp && g<100) {
+    imp=false; g++;
+    for (let i=minI; i<tour.length-1; i++) {
+      const prevPt = i===0 ? userStart : tour[i-1]; if (!prevPt) continue;
+      for (let k=i+1; k<tour.length; k++) {
+        const before = haversineM(prevPt,tour[i]) + (k+1<tour.length?haversineM(tour[k],tour[k+1]):0);
+        const after = haversineM(prevPt,tour[k]) + (k+1<tour.length?haversineM(tour[i],tour[k+1]):0);
+        if (after+0.01 < before) { tour.splice(i, k-i+1, ...tour.slice(i,k+1).reverse()); imp=true; }
+      }
+    }
+  }
+  const sLeg = userStart ? haversineM(userStart, tour[0]) : 0;
+  const sBrg = userStart ? calcBearingDeg(userStart, tour[0]) : null;
+  let tot = 0;
+  const orderedPlots = tour.map((p,idx)=>{
+    const d = idx===0 ? sLeg : haversineM(tour[idx-1], p);
+    if (idx>0) tot += d;
+    return { ...p, visitOrder:idx+1, distanceFromPrevM:d };
+  });
+  return { orderedPlots, totalDistanceM:tot, startLegDistanceM:sLeg, startBearingDeg:sBrg, startCompassDir:sBrg!==null?bearingToDir(sBrg):'—', totalWithUserM:tot+sLeg };
+}
+
+function latLngToWorldPx(lat, lng, z) {
+  const cLat = Math.max(-85.05112878, Math.min(85.05112878, lat)), ws = 256 * Math.pow(2, z);
+  const sinL = Math.sin(cLat*Math.PI/180);
+  return { x:((lng+180)/360)*ws, y:(0.5 - Math.log((1+sinL)/(1-sinL))/(4*Math.PI))*ws };
+}
+
+function renderBoundaryMapMarkup(boundary, orderedPlots, selectedPlotNo, userLoc) {
+  const allPts = [...(boundary||[]), ...(orderedPlots||[]), ...(userLoc?[userLoc]:[])];
+  if (!allPts.length) {
+    return `<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;color:#cbd5e1;background:#0f172a;">
+      <div style="font-size:14px;font-weight:800;color:#fff;">Enter EPSG:5234 (Easting, Northing) or Capture GPS</div>
+      <div style="font-size:12px;margin-top:4px;max-width:360px;">Each point you add marks on the map immediately in real time. Mark 3+ points &amp; tap &ldquo;Finish Boundary&rdquo; to place plots &amp; navigate.</div>
+    </div>`;
+  }
+  const W=760, H=460, pad=62;
+  const lats=allPts.map(p=>p.lat), lngs=allPts.map(p=>p.lng);
+  const cLat=(Math.min(...lats)+Math.max(...lats))/2, cLng=(Math.min(...lngs)+Math.max(...lngs))/2;
+  const uw=allPts.map(p=>latLngToWorldPx(p.lat,p.lng,0));
+  const minWX=Math.min(...uw.map(u=>u.x)), maxWX=Math.max(...uw.map(u=>u.x)), minWY=Math.min(...uw.map(u=>u.y)), maxWY=Math.max(...uw.map(u=>u.y));
+  let baseZ = 16;
+  if (allPts.length>=2 && (maxWX-minWX>1e-8 || maxWY-minWY>1e-8)) {
+    baseZ = Math.max(8, Math.min(18.2, Math.min(Math.log2((W-pad*2)/(256*Math.max(1e-7,maxWX-minWX))), Math.log2((H-pad*2)/(256*Math.max(1e-7,maxWY-minWY))))));
+  }
+  const effZ = Math.max(6, Math.min(19.5, baseZ + Math.log2(Math.max(0.25, state.mapZoom||1))));
+  const tZ = Math.max(6, Math.min(18, Math.round(effZ))), zSc = Math.pow(2, effZ - tZ);
+  const cPx = latLngToWorldPx(cLat, cLng, tZ), vCX = W/2 + (state.mapPanX||0), vCY = H/2 + (state.mapPanY||0);
+  const toSvg = pt => { const wp = latLngToWorldPx(pt.lat, pt.lng, tZ); return { x: vCX+(wp.x-cPx.x)*zSc, y: vCY+(wp.y-cPx.y)*zSc }; };
+
+  let tilesHtml = '';
+  if (state.mapLayer !== 'grid') {
+    const wc=Math.pow(2,tZ), wl=cPx.x-vCX/zSc, wt=cPx.y-vCY/zSc, wr=wl+W/zSc, wb=wt+H/zSc, tSz=256*zSc;
+    for (let tx=Math.floor(wl/256); tx<=Math.floor(wr/256); tx++) {
+      const wx=((tx%wc)+wc)%wc;
+      for (let ty=Math.max(0,Math.floor(wt/256)); ty<=Math.min(wc-1,Math.floor(wb/256)); ty++) {
+        const url = state.mapLayer==='satellite'
+          ? `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${tZ}/${ty}/${wx}`
+          : `https://tile.openstreetmap.org/${tZ}/${wx}/${ty}.png`;
+        tilesHtml += `<img src="${url}" alt="" draggable="false" onerror="this.style.display='none'" style="position:absolute;left:${((tx*256-wl)*zSc/W*100).toFixed(3)}%;top:${((ty*256-wt)*zSc/H*100).toFixed(3)}%;width:${(tSz/W*100).toFixed(3)}%;height:${(tSz/H*100).toFixed(3)}%;max-width:none;pointer-events:none;"/>`;
+      }
+    }
+  }
+
+  const polyPts = (boundary||[]).map(toSvg), ptsStr = polyPts.map(p=>`${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  const bSvg = boundary.length ? `
+    ${boundary.length>=3?`<polygon points="${ptsStr}" fill="rgba(16,185,129,0.22)" stroke="#10b981" stroke-width="2.8" stroke-linejoin="round"/>`:''}
+    ${boundary.length===2?`<line x1="${polyPts[0].x.toFixed(1)}" y1="${polyPts[0].y.toFixed(1)}" x2="${polyPts[1].x.toFixed(1)}" y2="${polyPts[1].y.toFixed(1)}" stroke="#10b981" stroke-width="2.8" stroke-dasharray="6 4"/>`:''}
+    ${polyPts.map((p,i)=>`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="#fff" stroke="#047857" stroke-width="2.2"/><rect x="${(p.x+6).toFixed(1)}" y="${(p.y-15).toFixed(1)}" width="24" height="13" rx="3" fill="rgba(6,78,59,.9)"/><text x="${(p.x+18).toFixed(1)}" y="${(p.y-5.5).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">B${i+1}</text>`).join('')}
+  ` : '';
+
+  const uLegSvg = (userLoc && orderedPlots && orderedPlots.length) ? (() => {
+    const a=toSvg(userLoc), b=toSvg(orderedPlots[0]), mx=(a.x+b.x)/2, my=(a.y+b.y)/2;
+    return `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="#38bdf8" stroke-width="3" stroke-dasharray="7 4"/>
+      <rect x="${(mx-19).toFixed(1)}" y="${(my-8).toFixed(1)}" width="38" height="15" rx="4" fill="rgba(3,105,161,.92)"/>
+      <text x="${mx.toFixed(1)}" y="${(my+3).toFixed(1)}" text-anchor="middle" font-size="9" font-family="monospace" font-weight="800" fill="#fff">${Math.round(orderedPlots[0].distanceFromPrevM)}m</text>`;
+  })() : '';
+
+  const segSvg = (orderedPlots&&orderedPlots.length>1) ? orderedPlots.slice(1).map((to,i)=>{
+    const a=toSvg(orderedPlots[i]), b=toSvg(to), mx=(a.x+b.x)/2, my=(a.y+b.y)/2;
+    return `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="#f59e0b" stroke-width="2.8" stroke-dasharray="6 4"/>
+      <rect x="${(mx-17).toFixed(1)}" y="${(my-8).toFixed(1)}" width="34" height="15" rx="4" fill="rgba(15,23,42,.88)"/>
+      <text x="${mx.toFixed(1)}" y="${(my+3).toFixed(1)}" text-anchor="middle" font-size="9" font-family="monospace" font-weight="700" fill="#fde68a">${Math.round(to.distanceFromPrevM)}m</text>`;
+  }).join('') : '';
+
+  const plotSvg = (orderedPlots||[]).map((p,idx)=>{
+    const s=toSvg(p), sel=selectedPlotNo===p.plotNo;
+    return `<g style="cursor:pointer" onclick="selectMapPlot(${p.plotNo},${idx})">
+      ${sel?`<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="17" fill="none" stroke="#38bdf8" stroke-width="3"/>`:''}
+      <circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="${sel?13:11}" fill="${p.visitOrder===1?'#1d4ed8':'#059669'}" stroke="#fff" stroke-width="2.2"/>
+      <text x="${s.x.toFixed(1)}" y="${(s.y+3.5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">${p.plotNo}</text>
+      <rect x="${(s.x-13).toFixed(1)}" y="${(s.y+13).toFixed(1)}" width="26" height="13" rx="3" fill="rgba(15,23,42,.85)"/>
+      <text x="${s.x.toFixed(1)}" y="${(s.y+22.5).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fde68a">#${p.visitOrder}</text>
+    </g>`;
+  }).join('');
+
+  const uSvg = userLoc ? (() => {
+    const u = toSvg(userLoc);
+    return `<circle cx="${u.x.toFixed(1)}" cy="${u.y.toFixed(1)}" r="15" fill="rgba(14,165,233,.28)" stroke="#38bdf8" stroke-width="1.5"/>
+      <circle cx="${u.x.toFixed(1)}" cy="${u.y.toFixed(1)}" r="7" fill="#0284c7" stroke="#fff" stroke-width="2.5"/>
+      <rect x="${(u.x-17).toFixed(1)}" y="${(u.y-24).toFixed(1)}" width="34" height="13" rx="4" fill="#0284c7"/>
+      <text x="${u.x.toFixed(1)}" y="${(u.y-14.5).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff">YOU</text>`;
+  })() : '';
+
+  return `<div style="position:relative;width:100%;height:100%;background:${state.mapLayer==='grid'?'#f4f7f2':'#0f172a'};">
+    <div style="position:absolute;inset:0;overflow:hidden;pointer-events:none;">${tilesHtml}</div>
+    <svg viewBox="0 0 ${W} ${H}" style="position:relative;z-index:2;width:100%;height:100%;display:block;">
+      ${bSvg}${uLegSvg}${segSvg}${plotSvg}${uSvg}
+    </svg>
+  </div>`;
+}
+
+function updateLiveBoundaryAreaDom() {
+  const boundary = state.blockInfo.boundaryCoords || [];
+  const m = calculatePolygonMetrics(boundary);
+  if ($('boundary-area-ha')) $('boundary-area-ha').textContent = m.areaHa.toFixed(4) + ' ha';
+  if ($('boundary-area-m2')) $('boundary-area-m2').textContent = m.areaM2.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}) + ' m²';
+  if ($('boundary-point-count')) $('boundary-point-count').textContent = m.pointCount + (m.pointCount===1?' pt':' pts');
+  if ($('boundary-area-extra')) $('boundary-area-extra').textContent = m.areaAcres.toFixed(2) + ' ac • ' + Math.round(m.perimeterM) + 'm';
+  if ($('boundary-vertex-badge')) $('boundary-vertex-badge').textContent = m.pointCount + ' points';
+  if ($('map-area-badge')) $('map-area-badge').innerHTML = 'Area: <span style="color:#fcd34d;">'+m.areaHa.toFixed(4)+' ha</span> ('+m.pointCount+' pts)';
+  if ($('boundary-sync-slot')) {
+    $('boundary-sync-slot').innerHTML = boundary.length >= 3
+      ? `<button type="button" class="btn btn-emerald" style="font-size:11px;padding:6px 10px;" onclick="syncBoundaryAreaToExtent()">Use as Block Extent</button>`
+      : `<span class="mono" style="font-size:10px;font-weight:700;padding:4px 8px;border-radius:6px;background:rgba(2,44,34,.75);color:#fde68a;border:1px solid #059669;">Add ${3-boundary.length} more point${3-boundary.length===1?'':'s'}</span>`;
+  }
+  if ($('boundary-gen-btn')) $('boundary-gen-btn').disabled = boundary.length < 3;
+  if ($('boundary-finish-btn')) $('boundary-finish-btn').style.display = boundary.length >= 3 ? 'inline-flex' : 'none';
+  const rt = computeShortestRoute(state.blockInfo.plannedPlots || [], state.routeStartPlotNo, state.blockInfo.userStartLocation);
+  if ($('boundary-svg-host')) $('boundary-svg-host').innerHTML = renderBoundaryMapMarkup(boundary, rt.orderedPlots, state.selectedMapPlotNo, state.blockInfo.userStartLocation);
+}
+
+function switchBoundaryMode(mode) {
+  state.boundaryCoordMode = mode;
+  if ((state.blockInfo.boundaryCoords||[]).length) state.boundaryCoordText = formatBoundaryText(state.blockInfo.boundaryCoords, mode);
+  render();
+}
+function onBoundaryTextareaInput(val) {
+  state.boundaryCoordText = val;
+  state.blockInfo.boundaryCoords = parseBoundaryCoordsText(val);
+  persistLocal();
+  updateLiveBoundaryAreaDom();
+}
+function applyAndFormatBoundary() {
+  const parsed = parseBoundaryCoordsText(state.boundaryCoordText);
+  state.blockInfo.boundaryCoords = parsed;
+  state.mapZoom = 1; state.mapPanX = 0; state.mapPanY = 0;
+  if (parsed.length) {
+    state.boundaryCoordText = formatBoundaryText(parsed, state.boundaryCoordMode);
+    const m = calculatePolygonMetrics(parsed);
+    state.boundaryNotice = parsed.length>=3 ? `Marked ${parsed.length} points (${m.areaHa.toFixed(4)} ha).` : `Marked ${parsed.length} point(s) on map.`;
+  } else {
+    state.boundaryNotice = 'Enter valid EPSG:5234 (Easting, Northing) or WGS84 (Lat, Lng) pairs.';
+  }
+  persistLocal(); render();
+}
+function loadDemoBoundary() {
+  state.blockInfo.boundaryCoords = DEMO_BOUNDARY.map(c=>({...c}));
+  state.boundaryCoordText = formatBoundaryText(state.blockInfo.boundaryCoords, state.boundaryCoordMode);
+  state.mapZoom = 1; state.mapPanX = 0; state.mapPanY = 0;
+  state.boundaryNotice = `Loaded sample Pinus boundary (${DEMO_BOUNDARY.length} points, ${calculatePolygonMetrics(DEMO_BOUNDARY).areaHa.toFixed(4)} ha). Tap Finish Boundary to place plots.`;
+  persistLocal(); render();
+}
+function clearBoundaryCoords() {
+  state.boundaryCoordText = '';
+  state.blockInfo.boundaryCoords = [];
+  state.blockInfo.plannedPlots = [];
+  state.blockInfo.boundaryFinalized = false;
+  state.selectedMapPlotNo = null;
+  persistLocal(); render();
+}
+function addManualBoundaryVertex() {
+  let pt = null;
+  if (state.boundaryCoordMode === 'epsg5234') {
+    pt = enrichBoundaryFromEpsg5234($('b-manual-e')?.value, $('b-manual-n')?.value);
+    if (!pt) { state.boundaryNotice='Enter valid EPSG:5234 whole numbers (Easting & Northing, e.g. 159082, 138956).'; render(); return; }
+  } else {
+    const lat = parseFloat($('b-manual-lat')?.value), lng = parseFloat($('b-manual-lng')?.value);
+    if (isNaN(lat)||isNaN(lng)||lat<-90||lat>90||lng<-180||lng>180) { state.boundaryNotice='Enter valid Latitude (-90..90) and Longitude (-180..180).'; render(); return; }
+    pt = enrichBoundaryFromWgs84(lat, lng);
+  }
+  const next = [...(state.blockInfo.boundaryCoords||[]), pt];
+  state.blockInfo.boundaryCoords = next;
+  state.boundaryCoordText = formatBoundaryText(next, state.boundaryCoordMode);
+  state.mapZoom = 1; state.mapPanX = 0; state.mapPanY = 0;
+  state.boundaryNotice = `Marked B${next.length}: ${pt.easting?`E ${pt.easting}, N ${pt.northing}`:`${pt.lat}, ${pt.lng}`}`;
+  persistLocal(); render();
+}
+function convertBoundaryLatLonPreview() {
+  const lat = parseFloat($('b-conv-lat')?.value), lng = parseFloat($('b-conv-lng')?.value);
+  if (isNaN(lat)||isNaN(lng)) { state.boundaryNotice='Enter Lat & Lon to convert to EPSG:5234.'; render(); return; }
+  const pt = enrichBoundaryFromWgs84(lat, lng);
+  if (!pt.easting) { state.boundaryNotice='Coordinates appear outside Sri Lanka grid.'; render(); return; }
+  state.boundaryNotice = `Converted: E ${pt.easting}, N ${pt.northing}. Added to input fields.`;
+  render();
+  if ($('b-manual-e')) $('b-manual-e').value = pt.easting;
+  if ($('b-manual-n')) $('b-manual-n').value = pt.northing;
+}
+function removeBoundaryVertex(idx) {
+  const next = (state.blockInfo.boundaryCoords||[]).filter((_,i)=>i!==idx);
+  state.blockInfo.boundaryCoords = next;
+  state.boundaryCoordText = formatBoundaryText(next, state.boundaryCoordMode);
+  persistLocal(); render();
+}
+function addLiveGpsBoundaryVertex() {
+  if (!navigator.geolocation) { state.boundaryNotice='Browser GPS unavailable.'; render(); return; }
+  state.boundaryNotice = 'Capturing live GPS -> EPSG:5234 whole numbers...'; render();
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const pt = enrichBoundaryFromWgs84(pos.coords.latitude, pos.coords.longitude);
+    const next = [...(state.blockInfo.boundaryCoords||[]), pt];
+    state.blockInfo.boundaryCoords = next;
+    state.boundaryCoordText = formatBoundaryText(next, state.boundaryCoordMode);
+    state.mapZoom = 1; state.mapPanX = 0; state.mapPanY = 0;
+    state.boundaryNotice = `Captured B${next.length}: ${pt.easting?`E ${pt.easting}, N ${pt.northing}`:`${pt.lat}, ${pt.lng}`}`;
+    persistLocal(); render();
+  }, err=>{
+    state.boundaryNotice = 'GPS failed ('+(err?.message||'Denied')+'). Enter coordinates manually.'; render();
+  }, { enableHighAccuracy:true, timeout:10000, maximumAge:5000 });
+}
+function setUserStartFromGps(quiet) {
+  if (!navigator.geolocation) { if(!quiet){ state.boundaryNotice='Geolocation unavailable.'; render(); } return; }
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const pt = enrichBoundaryFromWgs84(pos.coords.latitude, pos.coords.longitude);
+    state.blockInfo.userStartLocation = pt;
+    if(!quiet) state.boundaryNotice = `Your position set: ${pt.easting?`E ${pt.easting}, N ${pt.northing}`:`${pt.lat}, ${pt.lng}`}`;
+    persistLocal(); render();
+  }, err=>{
+    if(!quiet){ state.boundaryNotice='GPS read failed ('+(err?.message||'Denied')+'). Enter E/N manually.'; render(); }
+  }, { enableHighAccuracy:true, timeout:10000, maximumAge:5000 });
+}
+function setUserStartFromManualEpsg() {
+  const pt = enrichBoundaryFromEpsg5234($('u-start-e')?.value, $('u-start-n')?.value);
+  if (!pt) { state.boundaryNotice='Enter valid EPSG:5234 Easting & Northing for your current location.'; render(); return; }
+  state.blockInfo.userStartLocation = pt;
+  state.boundaryNotice = `Your position set to E ${pt.easting}, N ${pt.northing}.`;
+  persistLocal(); render();
+}
+function toggleLiveNavTracking() {
+  if (state.isLiveTracking) {
+    if (liveWatchId!==null && navigator.geolocation) navigator.geolocation.clearWatch(liveWatchId);
+    liveWatchId=null; state.isLiveTracking=false; state.boundaryNotice='Stopped live GPS tracking.'; render(); return;
+  }
+  if (!navigator.geolocation) { state.boundaryNotice='Geolocation unavailable.'; render(); return; }
+  state.isLiveTracking=true; state.boundaryNotice='Live GPS tracking active...'; render();
+  liveWatchId = navigator.geolocation.watchPosition(pos=>{
+    state.blockInfo.userStartLocation = enrichBoundaryFromWgs84(pos.coords.latitude, pos.coords.longitude);
+    persistLocal();
+    if (state.activeTab==='wizard' && state.wizardStep==='map') render();
+  }, ()=>{}, { enableHighAccuracy:true, timeout:12000, maximumAge:2000 });
+}
+function finishBoundaryAndPromptPlots() {
+  const coords = state.blockInfo.boundaryCoords || [];
+  if (coords.length < 3) { state.boundaryNotice='Mark at least 3 boundary points first.'; render(); return; }
+  state.blockInfo.boundaryFinalized = true;
+  state.mapZoom = 1; state.mapPanX = 0; state.mapPanY = 0;
+  if (!state.blockInfo.userStartLocation && navigator.geolocation) setUserStartFromGps(true);
+  openModal('plot_count_prompt');
+}
+function syncBoundaryAreaToExtent() {
+  const m = calculatePolygonMetrics(state.blockInfo.boundaryCoords || []);
+  if (m.areaHa <= 0) return;
+  state.blockInfo.extentHa = Number(m.areaHa.toFixed(2));
+  state.boundaryNotice = `Synced Block Extent to ${m.areaHa.toFixed(4)} ha.`;
+  persistLocal(); render();
+}
+function generateBoundaryPlotsAndRoute(customCount) {
+  const coords = state.blockInfo.boundaryCoords || [];
+  if (coords.length < 3) return;
+  const n = Math.max(1, Math.min(50, parseInt(customCount || $('b-plot-count')?.value,10) || state.desiredPlotCount || 4));
+  state.desiredPlotCount = n;
+  const raw = generateOptimalInteriorPlots(coords, n);
+  const rt = computeShortestRoute(raw, Math.min(state.routeStartPlotNo, raw.length) || 1, state.blockInfo.userStartLocation);
+  state.blockInfo.boundaryFinalized = true;
+  state.blockInfo.plannedPlots = rt.orderedPlots;
+  state.selectedMapPlotNo = rt.orderedPlots[0]?.plotNo || null;
+  state.navStepIdx = 0;
+  const distShow = state.blockInfo.userStartLocation ? rt.totalWithUserM : rt.totalDistanceM;
+  state.boundaryNotice = `Placed ${rt.orderedPlots.length} optimal plots inside boundary. Shortest route: ${(distShow/1000).toFixed(2)} km (${Math.round(distShow)} m).`;
+  closeModal(); persistLocal(); render();
+}
+function selectMapPlot(plotNo, navIdx) { state.selectedMapPlotNo = plotNo; if(typeof navIdx==='number') state.navStepIdx=navIdx; render(); }
+function useMapPlotInSurvey(plotNo) {
+  const planned = (state.blockInfo.plannedPlots||[]).find(p=>p.plotNo===plotNo); if(!planned) return;
+  while (state.plots.length < plotNo) state.plots.push(createEmptyPlot(state.plots.length+1));
+  const target = state.plots[plotNo-1];
+  if (planned.easting) target.easting = planned.easting;
+  if (planned.northing) target.northing = planned.northing;
+  state.currentPlotIdx = plotNo-1;
+  state.wizardStep = 'plots';
+  persistLocal(); render();
+}
+
+/* Kandawala Grid (EPSG:5234) WGS84 <-> Integer E/N Converter */
+function convertEpsg5234ToWgs84(eIn, nIn) {
+  const E = parseFloat(eIn), N = parseFloat(nIn);
+  if (isNaN(E) || isNaN(N)) return null;
+  const d2r = Math.PI/180, a = 6377276.345, f = 1/300.8017, e2 = 2*f-f*f, ep2 = e2/(1-e2);
+  const lat0 = (7+1.729/3600)*d2r, lon0 = (80+46/60+18.16/3600)*d2r, k0 = 0.9999238418;
+  const mArc = phi => { const e4=e2*e2, e6=e4*e2; return a*((1-e2/4-3*e4/64-5*e6/256)*phi-(3*e2/8+3*e4/32+45*e6/1024)*Math.sin(2*phi)+(15*e4/256+45*e6/1024)*Math.sin(4*phi)-(35*e6/3072)*Math.sin(6*phi)); };
+  const M = mArc(lat0) + (N - 200000) / k0;
+  const e1 = (1 - Math.sqrt(1 - e2)) / (1 + Math.sqrt(1 - e2));
+  const mu = M / (a * (1 - e2/4 - 3*e2*e2/64 - 5*e2*e2*e2/256));
+  const phi1 = mu + (3*e1/2 - 27*e1**3/32)*Math.sin(2*mu) + (21*e1**2/16 - 55*e1**4/32)*Math.sin(4*mu) + (151*e1**3/96)*Math.sin(6*mu) + (1097*e1**4/512)*Math.sin(8*mu);
+  const s1=Math.sin(phi1), c1=Math.cos(phi1), t1=Math.tan(phi1);
+  const N1=a/Math.sqrt(1-e2*s1*s1), R1=a*(1-e2)/Math.pow(1-e2*s1*s1,1.5), T1=t1*t1, C1=ep2*c1*c1, D=(E-200000)/(N1*k0);
+  const latK = phi1 - (N1*t1/R1)*(D*D/2 - (5+3*T1+10*C1-4*C1*C1-9*ep2)*D**4/24 + (61+90*T1+298*C1+45*T1*T1-252*ep2-3*C1*C1)*D**6/720);
+  const lonK = lon0 + (D - (1+2*T1+C1)*D**3/6 + (5-2*C1+28*T1-3*C1*C1+8*ep2+24*T1*T1)*D**5/120) / c1;
+  const sK=Math.sin(latK), cK=Math.cos(latK), nuK=a/Math.sqrt(1-e2*sK*sK);
+  const xW = nuK*cK*Math.cos(lonK) - 97, yW = nuK*cK*Math.sin(lonK) + 787, zW = nuK*(1-e2)*sK + 86;
+  const aW = 6378137.0, fW = 1/298.257223563, e2W = 2*fW-fW*fW, pW = Math.hypot(xW,yW), lonW = Math.atan2(yW,xW);
+  let latW = Math.atan2(zW, pW*(1-e2W));
+  for (let i=0;i<10;i++) { const s=Math.sin(latW), nu=aW/Math.sqrt(1-e2W*s*s); latW=Math.atan2(zW+e2W*nu*s,pW); }
+  return { lat: Number((latW/d2r).toFixed(6)), lon: Number((lonW/d2r).toFixed(6)) };
+}
+function convertWgs84ToEpsg5234(latIn, lonIn) {
+  const latDeg = parseFloat(latIn), lonDeg = parseFloat(lonIn);
+  if (Number.isNaN(latDeg) || Number.isNaN(lonDeg)) return null;
+  const d2r = Math.PI/180, aW = 6378137.0, fW = 1/298.257223563, e2W = 2*fW-fW*fW;
+  const latW = latDeg*d2r, lonW = lonDeg*d2r, sW = Math.sin(latW), cW = Math.cos(latW), nuW = aW/Math.sqrt(1-e2W*sW*sW);
+  const xK = nuW*cW*Math.cos(lonW)+97, yK = nuW*cW*Math.sin(lonW)-787, zK = nuW*(1-e2W)*sW-86;
+  const a = 6377276.345, f = 1/300.8017, e2 = 2*f-f*f, p = Math.hypot(xK,yK), lon = Math.atan2(yK,xK);
+  let lat = Math.atan2(zK, p*(1-e2));
+  for (let i=0;i<10;i++) { const s = Math.sin(lat), nu = a/Math.sqrt(1-e2*s*s); lat = Math.atan2(zK+e2*nu*s, p); }
+  const lat0 = (7+1.729/3600)*d2r, lon0 = (80+46/60+18.16/3600)*d2r, k0 = 0.9999238418;
+  const mArc = phi => { const e4=e2*e2, e6=e4*e2; return a*((1-e2/4-3*e4/64-5*e6/256)*phi-(3*e2/8+3*e4/32+45*e6/1024)*Math.sin(2*phi)+(15*e4/256+45*e6/1024)*Math.sin(4*phi)-(35*e6/3072)*Math.sin(6*phi)); };
+  const ep2 = e2/(1-e2), sL = Math.sin(lat), cL = Math.cos(lat), tL = Math.tan(lat), N = a/Math.sqrt(1-e2*sL*sL), T = tL*tL, C = ep2*cL*cL, A = cL*(lon-lon0);
+  const E = 200000 + k0*N*(A+((1-T+C)*A**3)/6+((5-18*T+T*T+72*C-58*ep2)*A**5)/120);
+  const Nth = 200000 + k0*(mArc(lat)-mArc(lat0)+N*tL*(A*A/2+((5-T+9*C+4*C*C)*A**4)/24+((61-58*T+T*T+600*C-330*ep2)*A**6)/720));
+  return { easting: String(Math.round(E)), northing: String(Math.round(Nth)) };
+}
+
+function updateGpsBannerDom() {
+  const el = $('gps-status-msg'); if (!el) return;
+  if (!state.gpsStatus.text) { el.style.display = 'none'; return; }
+  el.style.display = 'inline-block';
+  el.className = 'gps-status-badge gps-status-' + (state.gpsStatus.type || 'success');
+  el.textContent = state.gpsStatus.text;
+}
+
+function captureLiveGps(plotIdx, isAuto) {
+  const target = state.plots[plotIdx]; if (!target) return;
+  const targetId = target.id;
+  if (!navigator.geolocation) {
+    state.gpsStatus = { type:'error', text:'GPS unavailable. Enter Easting/Northing manually or use WGS84 converter.' };
+    if (!isAuto) { state.showWgsConverter = true; render(); } else updateGpsBannerDom();
+    return;
+  }
+  state.gpsStatus = { type:'loading', text:'Capturing live GPS coordinates (EPSG:5234)...' };
+  updateGpsBannerDom();
+  const onOk = pos => {
+    const li = state.plots.findIndex(p => p.id === targetId); if (li < 0) return;
+    const lp = state.plots[li];
+    if (isAuto && (String(lp.easting||'').trim() || String(lp.northing||'').trim())) return;
+    const lat = pos.coords.latitude, lon = pos.coords.longitude;
+    if (lat < 5.5 || lat > 10.2 || lon < 79.2 || lon > 82.2) {
+      state.gpsStatus = { type:'error', text:'Location outside Sri Lanka ('+lat.toFixed(4)+', '+lon.toFixed(4)+'). Enter WGS84 Lat/Lon below.' };
+      state.showWgsConverter = true; render(); return;
+    }
+    const r = convertWgs84ToEpsg5234(lat, lon);
+    lp.easting = r.easting; lp.northing = r.northing; persistLocal();
+    state.gpsStatus = { type:'success', text:(isAuto?'Auto-GPS captured':'Live GPS updated')+': E '+r.easting+' m / N '+r.northing+' m (Editable)' };
+    if (state.activeTab==='wizard' && state.wizardStep==='plots' && state.currentPlotIdx===li) {
+      if ($('in-easting') && document.activeElement!==$('in-easting')) $('in-easting').value = lp.easting;
+      if ($('in-northing') && document.activeElement!==$('in-northing')) $('in-northing').value = lp.northing;
+      updateGpsBannerDom();
+    }
+  };
+  const onFail = err => {
+    const msg = err?.code===1?'Permission denied':err?.code===2?'Position unavailable':err?.code===3?'Timed out':'GPS unavailable';
+    state.gpsStatus = { type:'error', text:(isAuto?'Auto-GPS failed: ':'GPS failed: ')+msg+'. Enter coordinates manually or use WGS84 input.' };
+    if (!isAuto) { state.showWgsConverter = true; render(); } else updateGpsBannerDom();
+  };
+  navigator.geolocation.getCurrentPosition(onOk, err => {
+    if (err && (err.code===2||err.code===3)) navigator.geolocation.getCurrentPosition(onOk, onFail, {enableHighAccuracy:false,timeout:15000,maximumAge:60000});
+    else onFail(err);
+  }, {enableHighAccuracy:true,timeout:10000,maximumAge:5000});
+}
+
+function autoCaptureGpsIfNeeded(idx) {
+  const p = state.plots[idx]; if (!p || state.activeTab!=='wizard' || state.wizardStep!=='plots') return;
+  if (String(p.easting||'').trim() || String(p.northing||'').trim()) {
+    state.gpsStatus = { type:'success', text:'Coordinates set: E '+(p.easting?String(p.easting).split('.')[0]:'—')+' / N '+(p.northing?String(p.northing).split('.')[0]:'—')+' (Editable)' };
+    updateGpsBannerDom(); return;
+  }
+  if (autoGpsAttempted.has(p.id)) { updateGpsBannerDom(); return; }
+  autoGpsAttempted.add(p.id); captureLiveGps(idx, true);
+}
+
+function convertManualWgs84(idx) {
+  const lat = parseFloat($('wgs-lat').value), lon = parseFloat($('wgs-lon').value);
+  if (isNaN(lat) || isNaN(lon)) { state.gpsStatus = { type:'error', text:'Enter valid numeric Latitude & Longitude.' }; updateGpsBannerDom(); return; }
+  const r = convertWgs84ToEpsg5234(lat, lon);
+  state.plots[idx].easting = r.easting; state.plots[idx].northing = r.northing; state.showWgsConverter = false;
+  state.gpsStatus = { type:'success', text:'Converted WGS84 -> E '+r.easting+' m / N '+r.northing+' m (Editable)' };
+  persistLocal(); render();
+}
+
+/* Official STC & Stratified Pinus Calculations */
+function getSampleTreePositions(N) {
+  if (N<=0 || N<=10) return [1,2,3,4,5,6,7,8,9,10];
+  const sel = [], add = p => { if (p>=1 && p<=N && !sel.includes(p) && sel.length<10) sel.push(p); };
+  const steps = N<=20 ? [2] : [3];
+  for (let start=1; start<=steps[0]; start++) for (let p=start; p<=N && sel.length<10; p+=steps[0]) add(p);
+  for (let p=1; p<=N && sel.length<10; p++) add(p);
+  for (let f=1; sel.length<10; f++) if (!sel.includes(f)) sel.push(f);
+  return sel;
+}
+function isPlotAssessed(p) { return Boolean(p.isNillPlot || p.trees.some(t => t.dbhCm!==null && t.dbhCm>0)); }
+function getPlotSheetCount(p) {
+  if (p.isNillPlot) return 1;
+  let maxT = 30;
+  p.trees.forEach(t => { if (t.treeNo>maxT && ((t.dbhCm>0)||(t.heightM>0)||t.isDamaged||(t.remarks&&t.remarks.trim()))) maxT = t.treeNo; });
+  return Math.max(1, Math.ceil(maxT/30));
+}
+
+function calculatePlotMetrics(plot) {
+  if (plot.isNillPlot) {
+    plot.trees.forEach(t => { t.basalAreaM2=0; t.timberVolumeM3=0; });
+    return { totalTrees:0, damagedTrees:0, totalBasalAreaM2:0, totalTimberVolumeM3:0, meanDbhCm:0, calculatedMeanHeightM:0, domTrees:[], samplePositions:[1,2,3,4,5,6,7,8,9,10] };
+  }
+  const ff = parseFloat(plot.formFactor)||0.5, valid = plot.trees.filter(t => t.dbhCm!==null && t.dbhCm>0), N = valid.length;
+  const hMap = new Map(); plot.trees.forEach(t => { if (t.heightM!==null && t.heightM>0) hMap.set(t.treeNo, t.heightM); });
+  let meanH = 0;
+  if (hMap.size > 0) {
+    if (N <= 10) { let s=0,c=0; hMap.forEach(h=>{s+=h;c++;}); meanH = c>0?s/c:0; }
+    else {
+      const col=[], used=[];
+      getSampleTreePositions(N).forEach(pos => { if (hMap.has(pos)) { col.push(hMap.get(pos)); used.push(pos); } });
+      if (col.length < 10) hMap.forEach((h,pos) => { if (pos<=N && col.length<10 && !used.includes(pos)) { col.push(h); used.push(pos); } });
+      meanH = col.length>0 ? Math.round((col.reduce((a,b)=>a+b,0)/col.length)*10)/10 : 0;
+    }
+  }
+  const domTrees = [], seen = new Set();
+  [...valid].sort((a,b)=>b.dbhCm-a.dbhCm).forEach(t => { if (domTrees.length<5 && !seen.has(t.dbhCm)) { seen.add(t.dbhCm); domTrees.push(t); } });
+  let totBA=0, totVol=0, sumD=0, dmg=0;
+  plot.trees.forEach(t => {
+    if (t.dbhCm!==null && t.dbhCm>0) {
+      const dM = t.dbhCm/100, ba = (Math.PI*dM*dM)/4, vol = ba*meanH*ff;
+      t.basalAreaM2=ba; t.timberVolumeM3=vol; totBA+=ba; totVol+=vol; sumD+=t.dbhCm; if (t.isDamaged) dmg++;
+    } else { t.basalAreaM2=0; t.timberVolumeM3=0; }
+  });
+  return { totalTrees:N, damagedTrees:dmg, totalBasalAreaM2:totBA, totalTimberVolumeM3:totVol, meanDbhCm:N>0?sumD/N:0, calculatedMeanHeightM:meanH, domTrees, samplePositions:getSampleTreePositions(N) };
+}
+
+function calculateBlockSummary() {
+  const assessedRaw = state.plots.filter(isPlotAssessed), plotResults = assessedRaw.map(p => ({ plot:p, calc:calculatePlotMetrics(p) })), cnt = plotResults.length;
+  if (!cnt) return { plotResults:[], assessedCount:0, avgSlope:0, avgTrees:0, avgMeanDbh:0, avgMeanHeight:0, avgDamaged:0, avgBA:0, avgVol:0, damagedPct:0, treesPerHa:0, baPerHa:0, volPerHa:0, totalHarvestVol:0, totalHarvestTrees:0 };
+  let sSlp=0,sTr=0,sDbh=0,sH=0,sDmg=0,sBA=0,sVol=0;
+  plotResults.forEach(({plot,calc})=>{ sSlp+=Number(plot.slopeDegrees)||0; sTr+=calc.totalTrees; sDbh+=calc.meanDbhCm; sH+=calc.calculatedMeanHeightM; sDmg+=calc.damagedTrees; sBA+=calc.totalBasalAreaM2; sVol+=calc.totalTimberVolumeM3; });
+  const r = assessedRaw[0]?.plotRadiusM || state.plots[0]?.plotRadiusM || 12.62, mult = 10000/(Math.PI*r*r), ext = Number(state.blockInfo.extentHa)||0;
+  const avgTrees = sTr/cnt, avgBA = sBA/cnt, avgVol = sVol/cnt, tHa = avgTrees*mult, baHa = avgBA*mult, vHa = avgVol*mult;
+  return { plotResults, assessedCount:cnt, avgSlope:sSlp/cnt, avgTrees, avgMeanDbh:sDbh/cnt, avgMeanHeight:sH/cnt, avgDamaged:sDmg/cnt, avgBA, avgVol, damagedPct:sTr>0?(sDmg/sTr)*100:0, treesPerHa:tHa, baPerHa:baHa, volPerHa:vHa, totalHarvestVol:vHa*ext, totalHarvestTrees:Math.round(tHa*ext) };
+}
+
+function calculateStratifiedPinusSummary() {
+  const b = state.blockInfo;
+  if (!b.pinusStratificationEnabled || !Array.isArray(b.pinusStrata) || !b.pinusStrata.length) return null;
+  let totalAreaHa=0, totalOverBarkM3=0, totalUnderBarkM3=0;
+  const results = b.pinusStrata.map(st => {
+    const assigned = state.plots.filter(p => p.stratumId === st.id);
+    const assessed = assigned.filter(isPlotAssessed);
+    const barkF = Math.max(0, 1 - Math.min(100, Math.max(0, Number(st.barkDeductionPct)||0))/100);
+    const f = Number(st.formFactor)>0 ? Number(st.formFactor) : 0.45;
+    let sumPlotOB=0, sumHaOB=0;
+    assessed.forEach(p => {
+      const c = calculatePlotMetrics(p), rH = Number(p.plotRadiusM)>0?Number(p.plotRadiusM):12.62, mult = 10000/(Math.PI*rH*rH);
+      const ob = p.isNillPlot ? 0 : c.totalBasalAreaM2 * c.calculatedMeanHeightM * f;
+      sumPlotOB += ob; sumHaOB += ob * mult;
+    });
+    const cnt = assessed.length;
+    const avgPlotUB = (cnt>0?sumPlotOB/cnt:0)*barkF, volPerHaUB = (cnt>0?sumHaOB/cnt:0)*barkF;
+    const areaHa = Math.max(0, Number(st.areaHa)||0);
+    const stOB = (cnt>0?sumHaOB/cnt:0)*areaHa, stUB = volPerHaUB*areaHa;
+    totalAreaHa += areaHa; totalOverBarkM3 += stOB; totalUnderBarkM3 += stUB;
+    return { stratum:st, assessedCount:cnt, plotNos:assigned.map(p=>p.plotNo), avgPlotUB, volPerHaUB, stUB, stUBFt3:stUB*M3_TO_FT3 };
+  });
+  return { results, totalAreaHa, totalOverBarkM3, totalUnderBarkM3, totalUnderBarkFt3:totalUnderBarkM3*M3_TO_FT3 };
+}
+
+function getMissingItems() {
+  const b = state.blockInfo, items = [];
+  if (!b.division?.trim()) items.push({ title:'Division Missing', desc:'Division Name has not been entered.', step:'topics', plotIdx:0 });
+  if (!b.range?.trim()) items.push({ title:'Range Missing', desc:'Range Name has not been entered.', step:'topics', plotIdx:0 });
+  if (!b.plantation?.trim()) items.push({ title:'Plantation Name Missing', desc:'Plantation Name has not been entered.', step:'topics', plotIdx:0 });
+  if (!b.extentHa || b.extentHa<=0) items.push({ title:'Extent (ha) Missing', desc:'Plantation Extent in hectares is required.', step:'topics', plotIdx:0 });
+  if (!state.plots.some(isPlotAssessed)) items.push({ title:'Plot Measurements Missing', desc:'Enter tree DBH measurements or mark a plot as Nill Plot.', step:'plots', plotIdx:0 });
+  return items;
+}
+function getTotalPdfPageCount() {
+  const s = calculateBlockSummary(), target = s.plotResults.length ? s.plotResults : state.plots.map(p=>({plot:p})), hasStrat = calculateStratifiedPinusSummary()?1:0;
+  return 1 + hasStrat + target.reduce((a,it)=>a+getPlotSheetCount(it.plot),0);
+}
+function updateHeaderStatus() {
+  const b = state.blockInfo;
+  if ($('header-pills')) $('header-pills').innerHTML =
+    '<div class="summary-pill"><small>DIVISION / RANGE:</small><span>'+esc(b.division||'—')+' / '+esc(b.range||'—')+'</span></div>'+
+    '<div class="summary-pill"><small>PLANTATION / BLOCK:</small><span>'+esc(b.plantation||'—')+' ('+esc(b.block||'—')+')</span></div>'+
+    '<div class="summary-pill"><small>EXTENT:</small><span class="mono" style="color:#86efac;">'+esc(b.extentHa)+' ha</span></div>';
+  const m = getMissingItems();
+  if ($('validation-btn')) { $('validation-btn').className='btn '+(m.length?'btn-warn-pill':'btn-ok-pill'); $('validation-btn').textContent=m.length?m.length+' Missing':'Data Complete'; }
+  if ($('hdr-pdf-btn')) $('hdr-pdf-btn').textContent = 'Download PDF ('+getTotalPdfPageCount()+'p)';
+}
+
+/* State Actions */
+function switchTab(t) {
+  state.activeTab = t; if (t!=='wizard') state.activeCursor = null;
+  ['wizard','print'].forEach(k => { $('tab-'+k)?.classList.toggle('active',k===t); $('dock-'+k)?.classList.toggle('active',k===t); });
+  render(); if (t==='wizard' && state.wizardStep==='plots') autoCaptureGpsIfNeeded(state.currentPlotIdx);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function switchWizardStep(step) { state.wizardStep = step; if (step!=='plots') state.activeCursor=null; render(); if (step==='plots') autoCaptureGpsIfNeeded(state.currentPlotIdx); window.scrollTo({top:0,behavior:'smooth'}); }
+function openModal(n) { state.activeModal=n; renderModal(); }
+function closeModal() { state.activeModal=null; renderModal(); }
+function updateBlockField(f,v) { state.blockInfo[f]=v; persistLocal(); if(f==='primarySpecies') render(); }
+function updateSig(r,f,v) { state.blockInfo.signatures[r][f]=v; persistLocal(); }
+function toggleStratification(on) { state.blockInfo.pinusStratificationEnabled=on; persistLocal(); render(); }
+function updateStratum(idx,f,v) { const st=state.blockInfo.pinusStrata[idx]; if(!st)return; st[f]=(f==='name')?v:(parseFloat(v)||0); persistLocal(); }
+function addStratum() { state.blockInfo.pinusStrata.push({ id:'stratum-'+Date.now(), name:'Stratum '+String.fromCharCode(65+state.blockInfo.pinusStrata.length), areaHa:1, formFactor:0.4, barkDeductionPct:12, slopeDegrees:0 }); persistLocal(); render(); }
+function toggleNillPlot(i) { const p=state.plots[i]; if(!p)return; p.isNillPlot=!p.isNillPlot; if(p.isNillPlot)state.activeCursor=null; calculatePlotMetrics(p); persistLocal(); render(); }
+function addMoreTreesSheet(i) {
+  const p=state.plots[i]; if(!p)return; p.isNillPlot=false; const s=p.trees.length+1;
+  for(let k=0;k<30;k++) p.trees.push({treeNo:s+k,dbhCm:null,heightM:null,isDamaged:false,remarks:'',basalAreaM2:0,timberVolumeM3:0});
+  persistLocal(); render(); setTimeout(()=>focusTreeElement($('in-dbh-'+s),s,'dbh'),60);
+}
+function addPlot() { state.plots.push(createEmptyPlot(state.plots.length+1)); state.currentPlotIdx=state.plots.length-1; state.activeCursor=null; persistLocal(); render(); autoCaptureGpsIfNeeded(state.currentPlotIdx); }
+function goToNextOrCreatePlot() {
+  state.activeCursor=null;
+  if(state.currentPlotIdx<state.plots.length-1){ state.currentPlotIdx++; persistLocal(); render(); autoCaptureGpsIfNeeded(state.currentPlotIdx); } else addPlot();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function removePlot(i) {
+  if(state.plots.length<=1){alert('At least 1 survey plot is required.');return;}
+  if(!confirm('Remove Plot '+state.plots[i].plotNo+'?'))return;
+  state.plots.splice(i,1); state.plots.forEach((p,k)=>{p.plotNo=k+1;});
+  if(state.currentPlotIdx>=state.plots.length) state.currentPlotIdx=state.plots.length-1;
+  state.activeCursor=null; persistLocal(); render();
+}
+function selectPlot(i) { state.currentPlotIdx=i; state.activeCursor=null; render(); autoCaptureGpsIfNeeded(i); }
+function updatePlotMeta(i,f,v) {
+  if(f==='easting'||f==='northing') state.plots[i][f]=v.replace(/\..*/,'').replace(/[^0-9]/g,'');
+  else if(f==='stratumId') state.plots[i][f]=v;
+  else if(f==='formFactor') state.plots[i][f]=parseFloat(v)||0.5;
+  else state.plots[i][f]=parseFloat(v)||0;
+  persistLocal(); updateLiveStatsBanner(i); if(f==='plotRadiusM') updatePinusSlopeGuide(state.pinusSlopeInput,false);
+}
+
+function updatePinusSlopeGuide(raw, clamp) {
+  let c = String(raw??'');
+  if (c!=='') { const n=parseFloat(c); if(!isNaN(n)) c = n>60?'60':n<0?'0':c; }
+  state.pinusSlopeInput = c;
+  const inp = $('pinus-slope-deg');
+  if (clamp) { if(c==='') state.pinusSlopeInput='0'; if(inp) inp.value=state.pinusSlopeInput; }
+  else if (inp && inp.value!==c) inp.value=c;
+  const p = state.plots[state.currentPlotIdx], rH = p&&p.plotRadiusM>0?Number(p.plotRadiusM):12.62;
+  const sN = parseFloat(state.pinusSlopeInput), sD = isNaN(sN)?0:Math.min(60,Math.max(0,sN));
+  const rS = rH/Math.sqrt(Math.cos(sD*Math.PI/180)), aHa = (Math.PI*rH*rH)/10000;
+  if($('pinus-r-horiz')) $('pinus-r-horiz').textContent = rH.toFixed(2)+' m';
+  if($('pinus-r-slope')) $('pinus-r-slope').textContent = rS.toFixed(2)+' m';
+  if($('pinus-area-badge')) $('pinus-area-badge').textContent = 'Horizontal Area Anchored: '+(aHa*10000).toFixed(0)+' m² ('+aHa.toFixed(4)+' ha)';
+  if($('pinus-slope-note')) $('pinus-slope-note').innerHTML = 'Measure <b>'+rS.toFixed(2)+' m</b> along the ground slope at <b>'+sD+'&deg;</b> so the horizontal plot projection stays at <b>'+rH.toFixed(2)+' m</b> radius ('+(aHa*10000).toFixed(0)+' m&sup2;). Volume &amp; per-hectare calculations remain anchored to true horizontal plot area.';
+}
+
+function updateTreeField(pi, tNo, f, v) {
+  const t = state.plots[pi].trees.find(x=>x.treeNo===tNo); if(!t)return;
+  if(f==='dbhCm'||f==='heightM'){ const n=parseFloat(v); t[f]=(v===''||isNaN(n))?null:n; }
+  else if(f==='isDamaged') t.isDamaged=Boolean(v); else t[f]=v;
+  persistLocal(); updateLiveStatsBanner(pi); calculatePlotMetrics(state.plots[pi]);
+  if($('ba-'+tNo)) $('ba-'+tNo).textContent = t.basalAreaM2?t.basalAreaM2.toFixed(4):'0.0000';
+  if($('vol-'+tNo)) $('vol-'+tNo).textContent = t.timberVolumeM3?t.timberVolumeM3.toFixed(4):'0.0000';
+  if($('tba-'+tNo)) $('tba-'+tNo).textContent = t.basalAreaM2?t.basalAreaM2.toFixed(4):'—';
+  if($('tvol-'+tNo)) $('tvol-'+tNo).textContent = t.timberVolumeM3?t.timberVolumeM3.toFixed(4):'—';
+}
+function updateLiveStatsBanner(pi) {
+  const c = calculatePlotMetrics(state.plots[pi]);
+  if($('stat-trees')) $('stat-trees').textContent = c.totalTrees;
+  if($('stat-height')) $('stat-height').textContent = Math.round(c.calculatedMeanHeightM)+' m';
+  if($('stat-ba')) $('stat-ba').textContent = c.totalBasalAreaM2.toFixed(4)+' m²';
+  if($('stat-vol')) $('stat-vol').textContent = c.totalTimberVolumeM3.toFixed(4)+' m³';
+}
+
+function updateCursorVisuals() {
+  document.querySelectorAll('.tree-card.is-active-card').forEach(e=>e.classList.remove('is-active-card'));
+  document.querySelectorAll('.dbh-input.is-cursor,.ht-input.is-cursor').forEach(e=>e.classList.remove('is-cursor'));
+  document.querySelectorAll('.cursor-tag.visible').forEach(e=>e.classList.remove('visible'));
+  document.querySelectorAll('td.tbl-active-tree').forEach(e=>{e.classList.remove('tbl-active-tree');e.style.background='#f8fafc';e.style.color='#0f172a';});
+  const hud = $('cursor-hud');
+  if(!state.activeCursor||state.activeTab!=='wizard'||state.wizardStep!=='plots'){if(hud)hud.classList.remove('visible');return;}
+  const {treeNo,field} = state.activeCursor;
+  $('tree-card-'+treeNo)?.classList.add('is-active-card');
+  $((field==='dbh'?'in-dbh-':'in-ht-')+treeNo)?.classList.add('is-cursor');
+  $('cursor-tag-'+field+'-'+treeNo)?.classList.add('visible');
+  const tc=$('tbl-no-'+treeNo); if(tc){tc.classList.add('tbl-active-tree');tc.style.background='#2563eb';tc.style.color='#fff';}
+  if(hud){
+    hud.classList.add('visible');
+    hud.innerHTML = '<div style="display:flex;align-items:center;gap:7px;"><span style="width:8px;height:8px;border-radius:50%;background:#fde047;display:inline-block;"></span><span>Cursor: <b>Tree '+treeNo+'</b> &rarr; <b style="color:#fef08a;">'+(field==='dbh'?'DBH (cm)':'Height (m)')+'</b></span></div><div style="display:flex;gap:6px;"><button type="button" tabindex="-1" onmousedown="event.preventDefault()" onclick="moveTreeField('+treeNo+',\''+field+'\',\'prev\')" style="background:#1e3a8a;color:#fff;border:none;border-radius:5px;padding:4px 8px;font-size:11px;font-weight:800;cursor:pointer;">&larr; Prev</button><button type="button" tabindex="-1" onmousedown="event.preventDefault()" onclick="moveTreeField('+treeNo+',\''+field+'\',\'next\')" style="background:#fff;color:#1d4ed8;border:none;border-radius:5px;padding:4px 9px;font-size:11px;font-weight:800;cursor:pointer;">Next &rarr;</button></div>';
+  }
+}
+function onTreeFieldFocus(tNo,f){ state.activeCursor={treeNo:tNo,field:f}; updateCursorVisuals(); const el=$((f==='dbh'?'in-dbh-':'in-ht-')+tNo); if(el){requestAnimationFrame(()=>el.scrollIntoView({behavior:'smooth',block:'center'})); setTimeout(()=>{if(document.activeElement===el)el.scrollIntoView({behavior:'smooth',block:'center'});},160);} }
+function focusTreeElement(el,tNo,f){ if(!el)return; state.activeCursor={treeNo:tNo,field:f}; el.focus({preventScroll:true}); try{el.select();}catch(e){} updateCursorVisuals(); requestAnimationFrame(()=>el.scrollIntoView({behavior:'smooth',block:'center'})); }
+function moveTreeField(tNo,f,dir){
+  const maxT=Math.max(30,state.plots[state.currentPlotIdx]?.trees.length||30);
+  if(dir==='next'){ if(f==='dbh'&&$('in-ht-'+tNo)){focusTreeElement($('in-ht-'+tNo),tNo,'height');return;} const n=tNo>=maxT?1:tNo+1; focusTreeElement($('in-dbh-'+n),n,'dbh'); }
+  else { if(f==='height'&&$('in-dbh-'+tNo)){focusTreeElement($('in-dbh-'+tNo),tNo,'dbh');return;} const p=tNo<=1?maxT:tNo-1; focusTreeElement($('in-ht-'+p)||$('in-dbh-'+p),p,$('in-ht-'+p)?'height':'dbh'); }
+}
+function handleTreeKeyDown(e,tNo,f){
+  const maxT=Math.max(30,state.plots[state.currentPlotIdx]?.trees.length||30), pfx=f==='dbh'?'in-dbh-':'in-ht-';
+  if(e.key==='Enter'||(e.key==='Tab'&&!e.shiftKey)){e.preventDefault();moveTreeField(tNo,f,'next');}
+  else if(e.key==='Tab'&&e.shiftKey){e.preventDefault();moveTreeField(tNo,f,'prev');}
+  else if(e.key==='ArrowDown'){e.preventDefault();const n=tNo>=maxT?1:tNo+1;focusTreeElement($(pfx+n),n,f);}
+  else if(e.key==='ArrowUp'){e.preventDefault();const p=tNo<=1?maxT:tNo-1;focusTreeElement($(pfx+p),p,f);}
+}
+function toggleTreeExtra(pi,tNo,jumpNext){
+  const pl=state.plots[pi]; if(!pl)return; const maxT=Math.max(30,pl.trees.length), key=pl.id+'-'+tNo, open=!state.expandedExtras[key];
+  state.expandedExtras[key]=open; render();
+  if(jumpNext){const n=tNo>=maxT?1:tNo+1; focusTreeElement($('in-dbh-'+n),n,'dbh');}
+  else if(open&&$('in-rem-'+tNo)){$('in-rem-'+tNo).focus();$('in-rem-'+tNo).scrollIntoView({behavior:'smooth',block:'center'});}
+}
+
+/* Pure-JS Vector PDF 1.4 Generator */
+function pdfClean(s){return String(s??'').replace(/\u2192/g,'->').replace(/\u2190/g,'<-').replace(/\u2013/g,'\x96').replace(/\u2014/g,'\x97').replace(/[^\x09\x0A\x0D\x20-\xFF]/g,'?');}
+function pdfEstW(s,f,sz){let w=0,b=(f==='F4'||f==='F5')?.6:f==='F2'?.5:.46;for(let c of s)w+=sz*((f==='F4'||f==='F5')?.6:'iIlj1.,:;!| '.includes(c)?.28:'mwMW@'.includes(c)?.72:(c>='A'&&c<='Z'?b+.09:b));return w;}
+function pdfTxt(c,x,y,t,f,sz,al,mw){if(!t)return;let s=pdfClean(t);if(mw&&pdfEstW(s,f,sz)>mw){const n=Math.max(1,Math.floor((mw-4)/(sz*.52)));s=s.slice(0,Math.max(1,n-2))+'..';}const tw=pdfEstW(s,f,sz),dx=al==='center'?x-tw/2:al==='right'?x-tw:x;c.push(`BT /${f} ${sz.toFixed(2)} Tf 0 0 0 rg 1 0 0 1 ${dx.toFixed(2)} ${y.toFixed(2)} Tm (${s.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)')}) Tj ET`);}
+function pdfRect(c,x,yb,w,h,fl,sw){if(fl)c.push(`${fl.map(v=>v.toFixed(2)).join(' ')} rg ${x.toFixed(2)} ${yb.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re f`);if(sw>0)c.push(`0 0 0 RG ${sw.toFixed(2)} w ${x.toFixed(2)} ${yb.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re S`);}
+function pdfLine(c,x1,y1,x2,y2,w=.6){c.push(`0 0 0 RG ${w.toFixed(2)} w ${x1.toFixed(2)} ${y1.toFixed(2)} m ${x2.toFixed(2)} ${y2.toFixed(2)} l S`);}
+function pdfCell(c,x,yt,w,h,t,o={}){const f=o.font||'F1',sz=o.size||8.8,al=o.align||'left',px=o.padX??4;pdfRect(c,x,yt-h,w,h,o.fill,o.stroke??.55);if(t!==undefined&&t!==null&&String(t)!=='')pdfTxt(c,al==='center'?x+w/2:al==='right'?x+w-px:x+px,yt-h/2-sz*.32,String(t),f,sz,al,Math.max(4,w-px*1.5));}
+function pdfBar(c,M,CW,yt,h,t,r){pdfRect(c,M,yt-h,CW,h,[.9,.91,.93],.7);const by=yt-h/2-3.1;pdfTxt(c,M+6,by,t.toUpperCase(),'F2',9.2,'left',r?CW*.68:CW-12);if(r)pdfTxt(c,M+CW-6,by,r,'F3',8.2,'right',CW*.32);}
+function pdfCert(c,M,CW,yt,tH,sigs,title){
+  const bH=Math.min(18,tH*.16);pdfBar(c,M,CW,yt,bH,title);
+  const rH=(tH-bH)/5, cols=[CW*.26,CW*.40,CW*.16,CW*.18]; let cy=yt-bH, cx=M;
+  ['Designation','Name','Date','Signature'].forEach((h,i)=>{pdfCell(c,cx,cy,cols[i],rH,h,{font:'F2',size:8.8,align:i>=2?'center':'left',fill:[.95,.95,.96]});cx+=cols[i];});cy-=rH;
+  [['Coupe Officer 1',sigs.coupeOfficer1],['Coupe Officer 2',sigs.coupeOfficer2],['Assistant Regional Manager',sigs.assistantRegionalManager],['Deputy Regional Manager',sigs.deputyRegionalManager]].forEach(([l,r])=>{
+    let x=M; pdfCell(c,x,cy,cols[0],rH,l,{font:'F2',size:8.6,fill:[.96,.96,.97]});x+=cols[0]; pdfCell(c,x,cy,cols[1],rH,r?.name||'',{size:8.8});x+=cols[1];
+    pdfCell(c,x,cy,cols[2],rH,r?.date||'',{size:8.6,align:'center'});x+=cols[2]; pdfCell(c,x,cy,cols[3],rH,r?.signature||'',{font:'F3',size:8.6,align:'center'}); cy-=rH;
+  });
+}
+
+function buildStcPdfBlob() {
+  const PW=595.28, PH=841.89, M=22.68, CW=PW-M*2, TOP=PH-M, BOT=M, b=state.blockInfo, sum=calculateBlockSummary(), assessed=sum.plotResults, strat=calculateStratifiedPinusSummary();
+  const targets = assessed.length ? assessed : state.plots.map(p=>({plot:p,calc:calculatePlotMetrics(p)})), streams = [];
+
+  // STC/F1/2
+  {
+    const c=[], hH=38; pdfRect(c,M,TOP-19,64,18,null,.9); pdfTxt(c,M+32,TOP-13,'STC/F1/2','F2',10.5,'center');
+    pdfTxt(c,M+CW/2,TOP-12,'SUMMARY OF THE BLOCK OF FOREST PLANTATION','F2',13,'center',380);
+    pdfTxt(c,M+CW/2,TOP-25,'State Timber Corporation — Consolidated Plantation Harvesting Summary','F3',8.8,'center',380);
+    pdfTxt(c,M+CW,TOP-12,'TOTAL PLOTS: '+sum.assessedCount,'F2',9.2,'right');
+    pdfLine(c,M,TOP-hH,M+CW,TOP-hH,1.3); pdfLine(c,M,BOT+13,M+CW,BOT+13,.5);
+    pdfTxt(c,M,BOT+2,'State Timber Corporation — Official Summary Record STC/F1/2','F1',8,'left',CW*.55);
+    pdfTxt(c,M+CW,BOT+2,'ENGLISH ONLY — Consolidated Block Assessment','F1',8,'right',CW*.45);
+    const avH=TOP-hH-6-(BOT+20), gap=6, hasT2=assessed.length>6, [w1,w2,w3,w4]=hasT2?[3.1,11.4,5.1,4.2]:[3.9,8.4,6.6,5.3], wt=w1+w2+w3+w4, bH=avH-gap*3;
+    const h1=bH*w1/wt, h2=bH*w2/wt, h3=bH*w3/wt, h4=bH*w4/wt; let cy=TOP-hH-6;
+    pdfBar(c,M,CW,cy,17,'Section 1: Block Information');
+    const rH1=(h1-17)/4, c1=[CW*.14,CW*.20,CW*.13,CW*.19,CW*.16,CW*.18]; let y=cy-17;
+    [['Division:',b.division,'Beat:',b.beat,'Primary Species:',b.primarySpecies],['Range:',b.range,'Sub-block:',b.subBlock,'Other Species:',b.otherSpecies],['Plantation:',b.plantation,'Block:',b.block,'Felling System:',b.fellingSystem],['Extent (ha):',b.extentHa+' ha','No. of Samples:',String(sum.assessedCount),'Clear Felling:',b.clearFelling]].forEach((row,ri)=>{let x=M;row.forEach((v,ci)=>{const L=ci%2===0;pdfCell(c,x,y,c1[ci],rH1,v||'',{font:L||(ri===3&&(ci===1||ci===3))?'F2':'F1',size:8.8,fill:L?[.96,.96,.97]:null});x+=c1[ci];});y-=rH1;});
+    cy-=h1+gap;
+
+    pdfBar(c,M,CW,cy,17,'Section 2: Sampling Summary',sum.assessedCount===0?'No plots entered yet':sum.assessedCount+' Assessed Plot(s) incl. Nill');
+    const drawST=(topY,tH,slots,off,aH,aS)=>{
+      const rH=tH/9,pW=CW*.28,aW=CW*.15,sW=(CW-pW-aW)/slots; let ty=topY;
+      pdfCell(c,M,ty,pW,rH,'Parameters',{font:'F2',size:8.6,fill:[.95,.95,.96]});pdfCell(c,M+pW,ty,sW*slots,rH,'Sample No',{font:'F2',size:8.6,align:'center',fill:[.95,.95,.96]});pdfCell(c,M+CW-aW,ty,aW,rH,aH,{font:'F2',size:8.6,align:'center',fill:[.9,.91,.93]});ty-=rH;
+      pdfCell(c,M,ty,pW,rH,'',{fill:[.95,.95,.96]});for(let i=0;i<slots;i++){const it=assessed[off+i];pdfCell(c,M+pW+i*sW,ty,sW,rH,it?(it.plot.isNillPlot?it.plot.plotNo+'(Nil)':String(it.plot.plotNo)):String(off+i+1),{font:'F2',size:slots>7?7.6:8.4,align:'center',fill:[.95,.95,.96]});}pdfCell(c,M+CW-aW,ty,aW,rH,aS,{font:'F2',size:8.2,align:'center',fill:[.9,.91,.93]});ty-=rH;
+      const ds=slots>7?7.6:8.5;
+      [['Slope (°)',0,it=>(Number(it.plot.slopeDegrees)||0).toFixed(1),sum.assessedCount?sum.avgSlope.toFixed(1)+'°':'0.0°'],['Number of Trees',0,it=>it.plot.isNillPlot?'0 (Nil)':String(it.calc.totalTrees),sum.avgTrees.toFixed(1)],['Mean DBH (cm)',0,it=>it.calc.meanDbhCm.toFixed(0),sum.avgMeanDbh.toFixed(0)],['Mean Height (m)',0,it=>it.calc.calculatedMeanHeightM.toFixed(0),sum.avgMeanHeight.toFixed(0)],['Damaged Trees',0,it=>String(it.calc.damagedTrees),sum.avgDamaged.toFixed(1)],['Total Basal Area (m²)',1,it=>it.calc.totalBasalAreaM2.toFixed(4),sum.avgBA.toFixed(4)],['Timber Volume (m³)',1,it=>it.calc.totalTimberVolumeM3.toFixed(4),sum.avgVol.toFixed(4)]].forEach(([l,mo,fn,av])=>{
+        pdfCell(c,M,ty,pW,rH,l,{font:'F2',size:8.5,fill:[.96,.96,.97]});for(let i=0;i<slots;i++){const it=assessed[off+i];pdfCell(c,M+pW+i*sW,ty,sW,rH,it?fn(it):'—',{font:mo?'F4':'F1',size:ds,align:'center'});}pdfCell(c,M+CW-aW,ty,aW,rH,av,{font:mo?'F5':'F2',size:ds,align:'center',fill:[.91,.92,.94]});ty-=rH;
+      });
+    };
+    if(!hasT2)drawST(cy-17,h2-17,6,0,'Average','(Assessed)'); else{const ig=5,sh=(h2-17-ig)/2;drawST(cy-17,sh,6,0,'Average','(1-6)');drawST(cy-17-sh-ig,sh,assessed.length-6,6,'Overall Avg','(All)');}
+    cy-=h2+gap;
+
+    pdfBar(c,M,CW,cy,17,'Section 3: Values Per Hectare (Multiply sample averages by 20 for items 2, 3 and 4)','[Radius = 12.62m -> 0.05 ha]');
+    const rH3=(h3-17)/6, lW3=CW*.75, rW3=CW*.25; y=cy-17;
+    [['1. Damaged Trees %',sum.damagedPct.toFixed(2)+' %',0],['2. Trees Per Hectare (Stocking)',Math.round(sum.treesPerHa)+' trees/ha',0],['3. Basal Area Per Hectare',sum.baPerHa.toFixed(3)+' m²/ha',0],['4. Timber Volume Per Hectare',sum.volPerHa.toFixed(3)+' m³/ha',0],['5. Total Harvest Volume ('+b.extentHa+' ha)',Math.round(sum.totalHarvestVol).toLocaleString()+' m³',1],['6. Est. Harvestable Trees',sum.totalHarvestTrees.toLocaleString()+' trees',0]].forEach(([l,v,hi])=>{
+      pdfCell(c,M,y,lW3,rH3,l,{font:'F2',size:hi?9.8:8.9,fill:hi?[.9,.94,.9]:[.96,.96,.97],stroke:hi?.9:.55});
+      pdfCell(c,M+lW3,y,rW3,rH3,v,{font:'F5',size:hi?11:9.2,align:'right',fill:hi?[.9,.94,.9]:null,stroke:hi?.9:.55});y-=rH3;
+    });
+    cy-=h3+gap; pdfCert(c,M,CW,cy,h4,b.signatures,'Section 4: Data Processing, Checking and Certification'); streams.push(c.join('\n'));
+  }
+
+  // Optional STC/F1/2-S Stratified Pinus Summary
+  if (strat) {
+    const c=[], hH=38; pdfRect(c,M,TOP-19,76,18,null,.9); pdfTxt(c,M+38,TOP-13,'STC/F1/2-S','F2',10,'center');
+    pdfTxt(c,M+CW/2+8,TOP-12,'STRATIFIED PINUS UNDER-BARK VOLUME SUMMARY','F2',12.4,'center',350);
+    pdfTxt(c,M+CW/2+8,TOP-25,'State Timber Corporation — Straight vs. Curved/Slope Stratum Analysis','F3',8.6,'center',350);
+    pdfTxt(c,M+CW,TOP-12,'STRATA: '+strat.results.length,'F2',9.2,'right');
+    pdfLine(c,M,TOP-hH,M+CW,TOP-hH,1.3); pdfLine(c,M,BOT+13,M+CW,BOT+13,.5);
+    pdfTxt(c,M,BOT+2,'State Timber Corporation — Official Stratified Pinus Record STC/F1/2-S','F1',8,'left',CW*.55);
+    const avH=TOP-hH-6-(BOT+20), gap=6, h1=68, h3=96, h4=128, h2=Math.max(180,avH-gap*3-h1-h3-h4); let cy=TOP-hH-6;
+    pdfBar(c,M,CW,cy,16,'Section 1: Plantation & Stratification Reference');
+    const rH1=(h1-16)/3, c1=[CW*.16,CW*.18,CW*.15,CW*.18,CW*.17,CW*.16]; let y=cy-16;
+    [['Division:',b.division,'Range:',b.range,'Primary Species:',b.primarySpecies],['Plantation:',b.plantation,'Block:',b.block,'Block Extent:',b.extentHa+' ha'],['Strata Area:',strat.totalAreaHa.toFixed(2)+' ha','Assessed Plots:',String(sum.assessedCount),'Conversion:','1 m³ = 35.3147 ft³']].forEach(row=>{let x=M;row.forEach((v,i)=>{pdfCell(c,x,y,c1[i],rH1,v||'',{font:i%2===0?'F2':'F1',size:8.4,fill:i%2===0?[.96,.96,.97]:null});x+=c1[i];});y-=rH1;});
+    cy-=h1+gap;
+    pdfBar(c,M,CW,cy,17,'Section 2: Pinus Stratum Under-Bark Breakdown');
+    const rH2=Math.min(28,(h2-17)/(2+strat.results.length)), c2=[CW*.22,CW*.08,CW*.07,CW*.08,CW*.07,CW*.09,CW*.10,CW*.10,CW*.09,CW*.10]; y=cy-17; let hx=M;
+    ['Stratum','Area(ha)','f','Bark(%)','Slope','Plots','Plot UB','Vol/ha UB','Total m³','Total ft³'].forEach((h,i)=>{pdfCell(c,hx,y,c2[i],rH2,h,{font:'F2',size:7.4,align:i===0?'left':'center',fill:[.95,.95,.96],padX:2});hx+=c2[i];}); y-=rH2;
+    strat.results.forEach(r=>{
+      let rx=M; [r.stratum.name,Number(r.stratum.areaHa).toFixed(2),Number(r.stratum.formFactor).toFixed(2),Number(r.stratum.barkDeductionPct).toFixed(1)+'%',(Number(r.stratum.slopeDegrees)||0)+'°',String(r.assessedCount),r.avgPlotUB.toFixed(4),r.volPerHaUB.toFixed(3),r.stUB.toFixed(2),Math.round(r.stUBFt3).toLocaleString()].forEach((v,i)=>{pdfCell(c,rx,y,c2[i],rH2,v,{font:i>=8?'F5':i>0?'F4':'F2',size:7.8,align:i===0?'left':'center',padX:2});rx+=c2[i];}); y-=rH2;
+    });
+    let tx=M; ['TOTAL PLANTATION',strat.totalAreaHa.toFixed(2),'—','—','—',String(sum.assessedCount),'—',(strat.totalAreaHa>0?(strat.totalUnderBarkM3/strat.totalAreaHa).toFixed(3):'0.000'),strat.totalUnderBarkM3.toFixed(2),Math.round(strat.totalUnderBarkFt3).toLocaleString()].forEach((v,i)=>{pdfCell(c,tx,y,c2[i],rH2,v,{font:i===0?'F2':'F5',size:8.1,align:i===0?'left':'center',fill:[.9,.94,.9],stroke:.85,padX:2});tx+=c2[i];});
+    cy-=h2+gap;
+    pdfBar(c,M,CW,cy,16,'Section 3: Consolidated Under-Bark Plantation Volume');
+    const rH3=(h3-16)/4; y=cy-16;
+    [['1. Stratified Area (ha)',strat.totalAreaHa.toFixed(2)+' ha',0],['2. Total Over-Bark Volume (m³)',strat.totalOverBarkM3.toFixed(2)+' m³',0],['3. Total Under-Bark Timber Volume (m³)',strat.totalUnderBarkM3.toFixed(2)+' m³',1],['4. Total Under-Bark Timber Volume (ft³)',Math.round(strat.totalUnderBarkFt3).toLocaleString()+' ft³',1]].forEach(([l,v,hi])=>{
+      pdfCell(c,M,y,CW*.72,rH3,l,{font:'F2',size:hi?9.5:8.7,fill:hi?[.9,.94,.9]:[.96,.96,.97],stroke:hi?.9:.55});
+      pdfCell(c,M+CW*.72,y,CW*.28,rH3,v,{font:'F5',size:hi?10.6:9,align:'right',fill:hi?[.9,.94,.9]:null,stroke:hi?.9:.55}); y-=rH3;
+    });
+    cy-=h3+gap; pdfCert(c,M,CW,cy,h4,b.signatures,'Section 4: Data Processing, Checking and Certification'); streams.push(c.join('\n'));
+  }
+
+  // STC/F1/1
+  targets.forEach(({plot,calc})=>{
+    const sheets=getPlotSheetCount(plot), isNill=Boolean(plot.isNillPlot);
+    for(let sI=0;sI<sheets;sI++){
+      const stNo=sI*30+1, eNo=sI*30+30, c=[], hH=36;
+      pdfRect(c,M,TOP-19,64,18,null,.9); pdfTxt(c,M+32,TOP-13,'STC/F1/1','F2',10.5,'center');
+      pdfTxt(c,M+CW/2,TOP-12,'PLOT ASSESSMENT FORM','F2',13.5,'center',340); pdfTxt(c,M+CW/2,TOP-25,'State Timber Corporation — Forest Inventory & Survey Record','F3',8.8,'center',360);
+      pdfTxt(c,M+CW,TOP-12,isNill?'PLOT NO: '+plot.plotNo+' [NILL]':(sheets>1?'PLOT NO: '+plot.plotNo+' ('+(sI+1)+'/'+sheets+')':'PLOT NO: '+plot.plotNo),'F2',9.2,'right',165);
+      pdfLine(c,M,TOP-hH,M+CW,TOP-hH,1.3); pdfLine(c,M,BOT+13,M+CW,BOT+13,.5); pdfTxt(c,M,BOT+2,'State Timber Corporation — Official Survey Record STC/F1/1','F1',8,'left',CW*.55);
+      const avH=TOP-hH-6-(BOT+20), gap=5, bH=avH-gap*3, wt=24.7, h1=bH*4.4/wt, h2=bH*10.7/wt, h3=bH*5.2/wt, h4=bH*4.4/wt; let cy=TOP-hH-6;
+      pdfBar(c,M,CW,cy,16,'Section 1: Plot Information',isNill?'STATUS: NILL PLOT (0 TREES)':(sheets>1?'Trees '+stNo+'-'+eNo:null));
+      const rH1=(h1-16)/5, c1=[CW*.14,CW*.20,CW*.13,CW*.19,CW*.16,CW*.18], eS=plot.easting?String(plot.easting).split('.')[0]:'—', nS=plot.northing?String(plot.northing).split('.')[0]:'—'; let y=cy-16;
+      [[{t:'Division:',l:1},{t:b.division},{t:'Range:',l:1},{t:b.range},{t:'Primary Species:',l:1},{t:b.primarySpecies}],[{t:'Beat:',l:1},{t:b.beat},{t:'Sub-block:',l:1},{t:b.subBlock},{t:'Other Species:',l:1},{t:b.otherSpecies}],[{t:'Plantation:',l:1},{t:b.plantation},{t:'Block:',l:1},{t:b.block},{t:'Form Factor:',l:1},{t:Number(plot.formFactor||.5).toFixed(2)}],[{t:'Extent:',l:1},{t:b.extentHa+' ha'},{t:'Plot No:',l:1},{t:isNill?plot.plotNo+' (Nil)':String(plot.plotNo),b:1},{t:'Radius (m):',l:1},{t:Number(plot.plotRadiusM||12.62).toFixed(2)+'m',b:1}],[{t:'GPS (EPSG:5234):',l:1},{t:'E: '+eS+'   N: '+nS,span:3},{t:'Slope (°):',l:1},{t:plot.slopeDegrees+'°'}]].forEach(row=>{let x=M,cp=0;row.forEach(cl=>{const sp=cl.span||1;let w=0;for(let k=0;k<sp;k++)w+=c1[cp+k];pdfCell(c,x,y,w,rH1,cl.t||'',{font:cl.l||cl.b?'F2':'F1',size:8.5,fill:cl.l?[.96,.96,.97]:null});x+=w;cp+=sp;});y-=rH1;});
+      cy-=h1+gap;
+
+      pdfBar(c,M,CW,cy,16,'Section 2: Tree Data — Trees '+stNo+'–'+eNo,isNill?'NILL PLOT':null);
+      const rH2=(h2-16)/17, c2=[CW*.06,CW*.09,CW*.12,CW*.13,CW*.10,CW*.06,CW*.09,CW*.12,CW*.13,CW*.10]; y=cy-16; let hx=M;
+      ['No','dbh(cm)','BA(m²)','Vol(m³)','Remarks','No','dbh(cm)','BA(m²)','Vol(m³)','Remarks'].forEach((h,i)=>{pdfCell(c,hx,y,c2[i],rH2,h,{font:'F2',size:7.4,align:'center',fill:[.95,.95,.96],padX:2});hx+=c2[i];});
+      pdfLine(c,M+CW*.5,y,M+CW*.5,y-rH2,1); y-=rH2;
+      const fmt=(v,d)=>(!v||isNaN(v))?'':Number(v).toFixed(d);
+      for(let r=0;r<15;r++){
+        const t1=plot.trees.find(t=>t.treeNo===stNo+r), t2=plot.trees.find(t=>t.treeNo===stNo+r+15);
+        const vals=[String(stNo+r),isNill?'':fmt(t1?.dbhCm,0),isNill?'':fmt(t1?.basalAreaM2,4),isNill?'':fmt(t1?.timberVolumeM3,4),isNill?(r===0?'Nill Plot':''):(t1?.remarks||(t1?.isDamaged?'Dmg':'')),String(stNo+r+15),isNill?'':fmt(t2?.dbhCm,0),isNill?'':fmt(t2?.basalAreaM2,4),isNill?'':fmt(t2?.timberVolumeM3,4),isNill?'':(t2?.remarks||(t2?.isDamaged?'Dmg':''))];
+        let rx=M; vals.forEach((v,i)=>{const no=i===0||i===5,mo=i===2||i===3||i===7||i===8,rm=i===4||i===9;pdfCell(c,rx,y,c2[i],rH2,v,{font:no?'F2':mo?'F4':'F1',size:rm?7.3:8.2,align:rm?'left':'center',fill:no?[.96,.96,.97]:null,padX:2.5});rx+=c2[i];});
+        pdfLine(c,M+CW*.5,y,M+CW*.5,y-rH2,1); y-=rH2;
+      }
+      const wBA=c2[0]+c2[1],wV1=c2[2],wVL=c2[3]+c2[4],wV2=CW-wBA-wV1-wVL;
+      pdfCell(c,M,y,wBA,rH2,'Total BA (m²):',{font:'F2',size:7.8,align:'right',fill:[.91,.92,.94],stroke:.75}); pdfCell(c,M+wBA,y,wV1,rH2,calc.totalBasalAreaM2.toFixed(4),{font:'F5',size:8.6,align:'center',fill:[.91,.92,.94],stroke:.75});
+      pdfCell(c,M+wBA+wV1,y,wVL,rH2,'Total Vol (m³):',{font:'F2',size:8,align:'right',fill:[.91,.92,.94],stroke:.75}); pdfCell(c,M+wBA+wV1+wVL,y,wV2,rH2,isNill?'0.0000 m³ (NILL)':calc.totalTimberVolumeM3.toFixed(4)+' m³ ('+calc.totalTrees+' Trees)',{font:'F5',size:8.6,fill:[.91,.92,.94],stroke:.75});
+      cy-=h2+gap;
+
+      pdfBar(c,M,CW,cy,16,'Section 3: Tree Height (Sample 10 trees -> Mean Height)');
+      const rH3=(h3-16)/8, c3=[CW*.08,CW*.15,CW*.15,CW*.08,CW*.23,CW*.08,CW*.23]; y=cy-16;
+      pdfCell(c,M,y,c3[0]+c3[1]+c3[2],rH3,'Dominant Height (Top 5 DBH)',{font:'F2',size:8.2,align:'center',fill:[.95,.95,.96]});
+      pdfCell(c,M+c3[0]+c3[1]+c3[2],y,c3[3]+c3[4]+c3[5]+c3[6],rH3,'10 Sample Trees for Mean Height',{font:'F2',size:8.2,align:'center',fill:[.95,.95,.96]}); y-=rH3;
+      let sx=M; ['No','DBH','Ht(m)','No','Ht(m)','No','Ht(m)'].forEach((h,i)=>{pdfCell(c,sx,y,c3[i],rH3,h,{font:'F2',size:7.8,align:'center',fill:[.95,.95,.96]});sx+=c3[i];}); y-=rH3;
+      for(let i=0;i<5;i++){
+        const d=isNill?null:(calc.domTrees[i]||null), s1=calc.samplePositions[i], s2=calc.samplePositions[i+5], t1=plot.trees.find(t=>t.treeNo===s1), t2=plot.trees.find(t=>t.treeNo===s2);
+        let x=M; [d?String(d.treeNo):String(i+1),d?d.dbhCm.toFixed(0):'—',d&&d.heightM?d.heightM.toFixed(0):'',String(s1),!isNill&&t1&&t1.heightM?t1.heightM.toFixed(0):'',String(s2),!isNill&&t2&&t2.heightM?t2.heightM.toFixed(0):''].forEach((v,ci)=>{
+          const ix=ci===0||ci===3||ci===5; pdfCell(c,x,y,c3[ci],rH3,v,{font:ix?'F2':ci===1?'F4':'F1',size:8.4,align:'center',fill:ix?[.96,.96,.97]:null}); x+=c3[ci];
+        }); y-=rH3;
+      }
+      const wl=c3[0]+c3[1]+c3[2],wm=c3[3]+c3[4],wr=c3[5]+c3[6];
+      pdfCell(c,M,y,wl,rH3,'(Reference only)',{font:'F3',size:7.2,align:'center',fill:[.92,.93,.94],stroke:.75});
+      pdfCell(c,M+wl,y,wm,rH3,'Mean Height H_mean:',{font:'F2',size:8.2,align:'right',fill:[.92,.93,.94],stroke:.75});
+      pdfCell(c,M+wl+wm,y,wr,rH3,Math.round(calc.calculatedMeanHeightM)+' m',{font:'F5',size:9.2,fill:[.92,.93,.94],stroke:.75});
+      cy-=h3+gap; pdfCert(c,M,CW,cy,h4,b.signatures,'Section 4: Certification'); streams.push(c.join('\n'));
+    }
+  });
+
+  const objs=[], addO=s=>{objs.push(s);return objs.length;};
+  const fDict=['Times-Roman','Times-Bold','Times-Italic','Courier','Courier-Bold'].map(fn=>addO(`<< /Type /Font /Subtype /Type1 /BaseFont /${fn} /Encoding /WinAnsiEncoding >>`)).map((id,i)=>`/F${i+1} ${id} 0 R`).join(' ');
+  const pagesId=addO(''), pIds=[];
+  streams.forEach(st=>{const cid=addO(`<< /Length ${st.length} >>\nstream\n${st}\nendstream`);pIds.push(addO(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${PW.toFixed(2)} ${PH.toFixed(2)}] /Resources << /Font << ${fDict} >> >> /Contents ${cid} 0 R >>`));});
+  objs[pagesId-1]=`<< /Type /Pages /Count ${pIds.length} /Kids [${pIds.map(i=>i+' 0 R').join(' ')}] >>`;
+  const catId=addO(`<< /Type /Catalog /Pages ${pagesId} 0 R >>`), chunks=[], offs=[0]; let bPos=0;
+  const pushS=s=>{const arr=new Uint8Array(s.length);for(let i=0;i<s.length;i++)arr[i]=s.charCodeAt(i)&0xff;chunks.push(arr);bPos+=arr.length;};
+  pushS('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  for(let i=0;i<objs.length;i++){offs.push(bPos);pushS(`${i+1} 0 obj\n${objs[i]}\nendobj\n`);}
+  const xs=bPos; pushS(`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`);
+  for(let i=1;i<=objs.length;i++) pushS(String(offs[i]).padStart(10,'0')+' 00000 n \n');
+  pushS(`trailer\n<< /Size ${objs.length+1} /Root ${catId} 0 R >>\nstartxref\n${xs}\n%%EOF\n`);
+  const m=new Uint8Array(bPos); let cur=0; chunks.forEach(c=>{m.set(c,cur);cur+=c.length;});
+  return { blob:new Blob([m],{type:'application/pdf'}), pageCount:streams.length };
+}
+
+function getPdfFilename(){const d=new Date(),ds=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,t=(state.blockInfo.block||state.blockInfo.plantation||'Survey').trim().replace(/[^a-zA-Z0-9_-]+/g,'_').replace(/^_+|_+$/g,'');return `STC_Forestry_Reports_${t||'Survey'}_${ds}.pdf`;}
+function showPdfNotice(m,wa){const el=$('pdf-notice-bar');if(!el)return;el.style.display='flex';el.innerHTML=`<span>${esc(m)}</span><div style="display:flex;gap:8px;">${wa?`<a href="${wa}" target="_blank" rel="noopener noreferrer" style="background:#f59e0b;color:#0f172a;padding:4px 10px;border-radius:6px;text-decoration:none;font-weight:800;">Open WhatsApp &rarr;</a>`:''}<button type="button" onclick="$('pdf-notice-bar').style.display='none'" style="background:rgba(255,255,255,.2);color:#fff;border:none;border-radius:5px;padding:4px 8px;cursor:pointer;">Dismiss</button></div>`;}
+function triggerPdfDownload(b,fn){const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=fn;a.style.display='none';document.body.appendChild(a);a.click();setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(u);},1500);}
+function downloadPdfReport(){const{blob,pageCount}=buildStcPdfBlob(),fn=getPdfFilename();triggerPdfDownload(blob,fn);showPdfNotice(`Downloaded "${fn}" (${pageCount} A4 PDF pages).`);}
+async function shareWhatsApp(){
+  const s=calculateBlockSummary(),b=state.blockInfo,{blob,pageCount}=buildStcPdfBlob(),fn=getPdfFilename();
+  const txt=`State Timber Corporation - Forestry Reports (${pageCount} Pages)\nPlantation: ${b.plantation||'-'} (${b.block||'-'})\nAssessed Plots: ${s.assessedCount} | Vol/ha: ${s.volPerHa.toFixed(2)} m3/ha | Total: ${Math.round(s.totalHarvestVol)} m3`;
+  const f=new File([blob],fn,{type:'application/pdf'});
+  if(typeof navigator.share==='function'&&(!navigator.canShare||navigator.canShare({files:[f]}))){try{await navigator.share({files:[f],title:fn,text:txt});showPdfNotice(`Shared "${fn}" (${pageCount} A4 PDF pages).`);return;}catch(e){if(e?.name==='AbortError')return;}}
+  triggerPdfDownload(blob,fn);showPdfNotice(`PDF "${fn}" downloaded! Attach in WhatsApp.`,'https://wa.me/?text='+encodeURIComponent(`Attached PDF: ${fn} (${pageCount} pages - STC Forestry Reports)`));
+}
+function saveSurveyJson(){
+  const d=new Date(),fn=`Forest Survey-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
+  const u=URL.createObjectURL(new Blob([JSON.stringify({version:'1.0',savedAt:d.toISOString(),blockInfo:{...state.blockInfo,numberOfSamples:state.plots.length},plots:state.plots},null,2)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(u);persistLocal();alert(`Survey saved as "${fn}".`);
+}
+function loadSurveyJson(e){
+  const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=ev=>{try{const p=JSON.parse(ev.target.result);if(p.blockInfo&&Array.isArray(p.plots)){state.blockInfo={...state.blockInfo,...p.blockInfo};state.plots=p.plots;state.boundaryCoordText=formatBoundaryText(state.blockInfo.boundaryCoords||[], state.boundaryCoordMode);state.currentPlotIdx=0;persistLocal();render();alert('Survey loaded!');}else alert('Invalid file.');}catch(x){alert('Read error.');}};
+  r.readAsText(f);e.target.value='';
+}
+function resetSurvey(){
+  if(!confirm('Start a new empty survey?'))return;
+  state.blockInfo={division:'',range:'',beat:'',plantation:'',block:'',subBlock:'',primarySpecies:'Teak',otherSpecies:'',extentHa:10,fellingSystem:'Clear Felling System',clearFelling:'Yes',pinusStratificationEnabled:false,pinusStrata:createDefaultPinusStrata(10),boundaryCoords:[],plannedPlots:[],userStartLocation:null,boundaryFinalized:false,signatures:createEmptySignatures()};
+  state.boundaryCoordText=''; state.plots=[createEmptyPlot(1)];state.currentPlotIdx=0;state.wizardStep='topics';state.pinusSlopeInput='0';persistLocal();render();
+}
+function esc(v){return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+/* UI Renderers */
+function renderWizard() {
+  const b=state.blockInfo, s=b.signatures, idx=state.currentPlotIdx, plot=state.plots[idx], calc=calculatePlotMetrics(plot), isPinus=/pinus/i.test(b.primarySpecies||'');
+  const stepper = `<div class="stepper-bar">
+    <div><div style="font-size:16px;font-weight:800;">State Timber Corporation - Forestry Survey Data Entry</div><div style="font-size:12px;color:#cbd5e1;">Enter topics once, map boundary GPS coordinates, then enter DBH and Height plot-by-plot.</div></div>
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+      <div class="step-pills">
+        <button type="button" class="step-btn ${state.wizardStep==='topics'?'active':''}" onclick="switchWizardStep('topics')">1. Plantation Topics Info</button>
+        <span style="color:#64748b;">&rsaquo;</span>
+        <button type="button" class="step-btn ${state.wizardStep==='map'?'active':''}" onclick="switchWizardStep('map')">2. Boundary &amp; Route Map</button>
+        <span style="color:#64748b;">&rsaquo;</span>
+        <button type="button" class="step-btn ${state.wizardStep==='plots'?'active':''}" onclick="switchWizardStep('plots')">3. Plot Data Entry (${idx+1}/${state.plots.length})</button>
+      </div>
+      <button type="button" class="btn btn-emerald" onclick="openModal('finish')">Finish Survey</button>
+    </div>
+  </div>`;
+
+  if (state.wizardStep==='topics') {
+    const roles=[['coupeOfficer1','Coupe Officer 1'],['coupeOfficer2','Coupe Officer 2'],['assistantRegionalManager','Assistant Regional Manager'],['deputyRegionalManager','Deputy Regional Manager']];
+    const strat = calculateStratifiedPinusSummary();
+    const stratCard = isPinus ? `<div class="card" style="border-color:#a7f3d0;"><div class="card-body">
+      <div class="section-head"><div><h3>Stratified Pinus Under-Bark Volume (Straight vs. Curved/Slope)</h3><div style="font-size:12px;color:#64748b;">Optional stratum breakdown summed in m&sup3; and ft&sup3;.</div></div>
+      <label style="font-size:12px;font-weight:800;cursor:pointer;"><input type="checkbox" ${b.pinusStratificationEnabled?'checked':''} onchange="toggleStratification(this.checked)"/> Enable Stratification</label></div>
+      ${b.pinusStratificationEnabled ? `
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${b.pinusStrata.map((st,si)=>`<div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:8px;background:#f8fafc;border:1px solid #cbd5e1;padding:10px;border-radius:8px;">
+            <div class="field"><label style="font-size:11px;">Stratum Name</label><input type="text" value="${esc(st.name)}" oninput="updateStratum(${si},'name',this.value)"/></div>
+            <div class="field"><label style="font-size:11px;">Area (ha)</label><input type="number" step="0.01" class="mono" value="${esc(st.areaHa)}" oninput="updateStratum(${si},'areaHa',this.value)"/></div>
+            <div class="field"><label style="font-size:11px;">Form Factor (f)</label><input type="number" step="0.01" class="mono" value="${esc(st.formFactor)}" oninput="updateStratum(${si},'formFactor',this.value)"/></div>
+            <div class="field"><label style="font-size:11px;">Bark Ded (%)</label><input type="number" step="0.5" class="mono" value="${esc(st.barkDeductionPct)}" oninput="updateStratum(${si},'barkDeductionPct',this.value)"/></div>
+            <div class="field"><label style="font-size:11px;">Slope (&deg;)</label><input type="number" step="1" class="mono" value="${esc(st.slopeDegrees)}" oninput="updateStratum(${si},'slopeDegrees',this.value)"/></div>
+          </div>`).join('')}
+        </div>
+        <div style="margin-top:10px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+          <button type="button" class="btn btn-light" onclick="addStratum()">+ Add Stratum</button>
+          ${strat?`<div class="mono" style="background:#064e3b;color:#fff;padding:8px 12px;border-radius:8px;font-size:12px;">Total Under-Bark: <b style="color:#fcd34d;">${strat.totalUnderBarkM3.toFixed(2)} m&sup3;</b> (<b>${Math.round(strat.totalUnderBarkFt3).toLocaleString()} ft&sup3;</b>)</div>`:''}
+        </div>
+      ` : '<div style="font-size:12px;color:#475569;">Enable above to split Pinus into Straight vs. Curved/Slope strata with separate form factors and bark deductions.</div>'}
+    </div></div>` : '';
+
+    return stepper + `<div class="card"><div class="card-body">
+      <div class="section-head"><div><h3>General Plantation &amp; Block Topics (Entered Once)</h3><div style="font-size:12px;color:#64748b;">Automatically populates all STC/F1/1 and STC/F1/2 reports.</div></div><span class="step-badge">Step 1 of 3</span></div>
+      <div class="grid">
+        <div class="field"><label>Division *</label><input type="text" value="${esc(b.division)}" oninput="updateBlockField('division',this.value)" placeholder="e.g. Ratnapura"/></div>
+        <div class="field"><label>Range *</label><input type="text" value="${esc(b.range)}" oninput="updateBlockField('range',this.value)" placeholder="e.g. Kalawana"/></div>
+        <div class="field"><label>Beat</label><input type="text" value="${esc(b.beat)}" oninput="updateBlockField('beat',this.value)" placeholder="e.g. Kudawa"/></div>
+        <div class="field"><label>Plantation Name *</label><input type="text" value="${esc(b.plantation)}" oninput="updateBlockField('plantation',this.value)" placeholder="e.g. Sinharaja B-II"/></div>
+        <div class="field"><label>Block No / Name *</label><input type="text" value="${esc(b.block)}" oninput="updateBlockField('block',this.value)" placeholder="e.g. BLOCK 04-A"/></div>
+        <div class="field"><label>Sub Block</label><input type="text" value="${esc(b.subBlock)}" oninput="updateBlockField('subBlock',this.value)" placeholder="e.g. SB-01"/></div>
+        <div class="field"><label>Primary Timber Species *</label><input type="text" list="stc-species-suggestions" value="${esc(b.primarySpecies)}" oninput="updateBlockField('primarySpecies',this.value)" placeholder="Teak / Pinus / Mahogany"/>
+          <datalist id="stc-species-suggestions"><option value="Teak"/><option value="Pinus"/><option value="Pinus caribaea"/><option value="Mahogany"/><option value="Eucalyptus"/></datalist></div>
+        <div class="field"><label>Other Species</label><input type="text" value="${esc(b.otherSpecies)}" oninput="updateBlockField('otherSpecies',this.value)"/></div>
+        <div class="field"><label>Total Extent (ha) *</label><input type="number" inputmode="decimal" step="0.01" class="mono" value="${esc(b.extentHa)}" oninput="updateBlockField('extentHa',parseFloat(this.value)||0)"/></div>
+        <div class="field"><label>Felling System</label><input type="text" value="${esc(b.fellingSystem)}" oninput="updateBlockField('fellingSystem',this.value)"/></div>
+        <div class="field"><label>Clear Felling</label><select onchange="updateBlockField('clearFelling',this.value)"><option value="Yes" ${b.clearFelling==='Yes'?'selected':''}>Yes</option><option value="No" ${b.clearFelling==='No'?'selected':''}>No</option></select></div>
+      </div>
+      <h4 style="margin:18px 0 8px;font-size:12px;text-transform:uppercase;color:#334155;border-top:1px solid #e2e8f0;padding-top:12px;">Survey Officers &amp; Certification Details</h4>
+      <div class="grid-2">${roles.map(([k,l])=>`<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:9px;padding:10px;"><div style="font-weight:800;font-size:12px;margin-bottom:6px;">${l}</div><div class="grid" style="grid-template-columns:1fr 1fr;gap:8px;"><div class="field"><label style="font-size:11px;">Official Name</label><input type="text" value="${esc(s[k].name)}" oninput="updateSig('${k}','name',this.value)"/></div><div class="field"><label style="font-size:11px;">Date</label><input type="date" value="${esc(s[k].date)}" oninput="updateSig('${k}','date',this.value)"/></div></div></div>`).join('')}</div>
+      <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-sky" onclick="switchWizardStep('map')">Boundary &amp; Route Map &rarr;</button><button type="button" class="btn btn-green" style="padding:11px 20px;font-size:14px;" onclick="switchWizardStep('plots')">Proceed to Plot Data Entry &rarr;</button></div>
+    </div></div>` + stratCard;
+  }
+
+  if (state.wizardStep==='map') {
+    const boundary = b.boundaryCoords || [], polyM = calculatePolygonMetrics(boundary), uLoc = b.userStartLocation || null;
+    const rt = computeShortestRoute(b.plannedPlots || [], state.routeStartPlotNo, uLoc);
+    const activePlot = rt.orderedPlots[Math.min(state.navStepIdx, Math.max(0, rt.orderedPlots.length-1))] || null;
+    const navOrig = state.navStepIdx===0 ? uLoc : (uLoc || rt.orderedPlots[state.navStepIdx-1] || null);
+    const navDist = (activePlot && navOrig) ? haversineM(navOrig, activePlot) : null;
+    const navBrg = (activePlot && navOrig) ? calcBearingDeg(navOrig, activePlot) : null;
+    const totDist = uLoc ? rt.totalWithUserM : rt.totalDistanceM;
+
+    return stepper + `<div class="card"><div class="card-body">
+      <div class="section-head">
+        <div><h3>Plantation Boundary (EPSG:5234), Optimal Plots &amp; Live Navigation</h3><div style="font-size:12px;color:#64748b;">Enter whole-number EPSG:5234 (Easting, Northing) or Lat/Lon — points mark live on the map, then finish boundary to place plots &amp; navigate.</div></div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <button type="button" class="btn btn-sky" onclick="loadDemoBoundary()">Sample Boundary</button>
+          <button type="button" class="btn ${state.mapLayer==='satellite'?'btn-slate':'btn-light'}" style="padding:6px 9px;" onclick="state.mapLayer='satellite';render();">Satellite</button>
+          <button type="button" class="btn ${state.mapLayer==='street'?'btn-slate':'btn-light'}" style="padding:6px 9px;" onclick="state.mapLayer='street';render();">Street</button>
+          <button type="button" class="btn ${state.mapLayer==='grid'?'btn-slate':'btn-light'}" style="padding:6px 9px;" onclick="state.mapLayer='grid';render();">Grid</button>
+        </div>
+      </div>
+      ${state.boundaryNotice?`<div style="margin-bottom:12px;padding:8px 12px;border-radius:8px;background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46;font-size:12px;font-weight:700;display:flex;justify-content:space-between;align-items:center;"><span>${esc(state.boundaryNotice)}</span><button type="button" onclick="state.boundaryNotice='';render();" style="background:none;border:none;font-weight:800;cursor:pointer;">&times;</button></div>`:''}
+      <div class="boundary-grid">
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+              <strong style="font-size:12px;text-transform:uppercase;">1. Boundary Coordinates</strong>
+              <div style="display:flex;gap:4px;">
+                <button type="button" class="btn ${state.boundaryCoordMode==='epsg5234'?'btn-emerald':'btn-light'}" style="padding:4px 8px;font-size:11px;" onclick="switchBoundaryMode('epsg5234')">EPSG:5234 (E, N)</button>
+                <button type="button" class="btn ${state.boundaryCoordMode==='wgs84'?'btn-emerald':'btn-light'}" style="padding:4px 8px;font-size:11px;" onclick="switchBoundaryMode('wgs84')">WGS84 (Lat, Lng)</button>
+              </div>
+            </div>
+            <div class="field"><textarea rows="4" class="mono" oninput="onBoundaryTextareaInput(this.value)" placeholder="${state.boundaryCoordMode==='epsg5234'?'Whole-number Easting, Northing (or Lat, Lng):\n159082, 139543\n159378, 139745\n159590, 139645':'Lat, Lng pairs:\n6.45382, 80.40215\n6.45565, 80.40482'}">${esc(state.boundaryCoordText)}</textarea></div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <button type="button" class="btn btn-emerald" onclick="applyAndFormatBoundary()">Fit Map</button>
+              <button type="button" class="btn btn-sky" onclick="addLiveGpsBoundaryVertex()">Capture GPS (EPSG:5234)</button>
+              ${(boundary.length>0||state.boundaryCoordText.trim())?`<button type="button" class="btn btn-red" onclick="clearBoundaryCoords()">Clear</button>`:''}
+            </div>
+            ${state.boundaryCoordMode==='epsg5234' ? `
+              <div style="display:grid;grid-template-columns:5fr 5fr 2fr;gap:6px;padding-top:6px;border-top:1px solid #cbd5e1;">
+                <input id="b-manual-e" type="number" inputmode="numeric" step="1" placeholder="Easting (e.g. 159082)" class="mono" style="padding:7px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;"/>
+                <input id="b-manual-n" type="number" inputmode="numeric" step="1" placeholder="Northing (e.g. 139543)" class="mono" style="padding:7px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;"/>
+                <button type="button" class="btn btn-slate" style="justify-content:center;" onclick="addManualBoundaryVertex()">+ Add</button>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;background:#fff;border:1px solid #cbd5e1;border-radius:7px;padding:6px 8px;">
+                <span style="font-size:10px;font-weight:800;color:#475569;">LAT/LON &rarr; E/N:</span>
+                <input id="b-conv-lat" type="number" inputmode="decimal" step="any" placeholder="Lat" class="mono" style="width:86px;padding:4px 6px;border:1px solid #cbd5e1;border-radius:5px;font-size:11px;"/>
+                <input id="b-conv-lng" type="number" inputmode="decimal" step="any" placeholder="Lon" class="mono" style="width:86px;padding:4px 6px;border:1px solid #cbd5e1;border-radius:5px;font-size:11px;"/>
+                <button type="button" class="btn btn-slate" style="padding:4px 8px;font-size:10px;" onclick="convertBoundaryLatLonPreview()">Convert</button>
+              </div>
+            ` : `
+              <div style="display:grid;grid-template-columns:5fr 5fr 2fr;gap:6px;padding-top:6px;border-top:1px solid #cbd5e1;">
+                <input id="b-manual-lat" type="number" inputmode="decimal" step="any" placeholder="Lat" class="mono" style="padding:7px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;"/>
+                <input id="b-manual-lng" type="number" inputmode="decimal" step="any" placeholder="Lng" class="mono" style="padding:7px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;"/>
+                <button type="button" class="btn btn-slate" style="justify-content:center;" onclick="addManualBoundaryVertex()">+ Add</button>
+              </div>
+            `}
+            ${boundary.length?`<div style="max-height:76px;overflow-y:auto;display:flex;flex-wrap:wrap;gap:5px;">${boundary.map((pt,i)=>`<span class="mono" style="background:#fff;border:1px solid #cbd5e1;border-radius:5px;padding:2px 6px;font-size:11px;"><b style="color:#047857;">B${i+1}:</b> ${pt.easting?`E:${pt.easting} N:${pt.northing}`:`${pt.lat.toFixed(4)},${pt.lng.toFixed(4)}`} <button type="button" onclick="removeBoundaryVertex(${i})" style="background:none;border:none;color:#dc2626;font-weight:800;cursor:pointer;padding:0 2px;">&times;</button></span>`).join('')}</div>`:''}
+
+            <div class="area-live-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <div>
+                  <div style="font-size:10px;text-transform:uppercase;color:#a7f3d0;font-weight:800;">Live Boundary Area (R = 6,378,137 m)</div>
+                  <div id="boundary-area-ha" class="area-live-val mono">${polyM.areaHa.toFixed(4)} ha</div>
+                </div>
+                <div id="boundary-sync-slot">${boundary.length>=3?`<button type="button" class="btn btn-emerald" style="font-size:11px;padding:6px 10px;" onclick="syncBoundaryAreaToExtent()">Use as Block Extent</button>`:`<span class="mono" style="font-size:10px;font-weight:700;padding:4px 8px;border-radius:6px;background:rgba(2,44,34,.75);color:#fde68a;border:1px solid #059669;">Add ${3-boundary.length} more point${3-boundary.length===1?'':'s'}</span>`}</div>
+              </div>
+              <div class="area-subgrid">
+                <div class="area-subcell"><div style="font-size:9px;text-transform:uppercase;color:#6ee7b7;font-weight:700;">Square Meters</div><div id="boundary-area-m2" class="mono" style="font-weight:800;">${polyM.areaM2.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})} m&sup2;</div></div>
+                <div class="area-subcell"><div style="font-size:9px;text-transform:uppercase;color:#6ee7b7;font-weight:700;">Boundary Points</div><div id="boundary-point-count" class="mono" style="font-weight:800;">${polyM.pointCount} ${polyM.pointCount===1?'pt':'pts'}</div></div>
+                <div class="area-subcell"><div style="font-size:9px;text-transform:uppercase;color:#6ee7b7;font-weight:700;">Acres / Perim.</div><div id="boundary-area-extra" class="mono" style="font-weight:800;">${polyM.areaAcres.toFixed(2)} ac &bull; ${Math.round(polyM.perimeterM)}m</div></div>
+              </div>
+            </div>
+            <button id="boundary-finish-btn" type="button" class="btn btn-amber" style="width:100%;justify-content:center;color:#0f172a;font-weight:900;display:${boundary.length>=3?'inline-flex':'none'};" onclick="finishBoundaryAndPromptPlots()">Finish Boundary &amp; Set Sample Plot Count</button>
+          </div>
+
+          <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;">
+            <strong style="font-size:12px;text-transform:uppercase;">2. Your Location &amp; Sample Plot Route</strong>
+            <div style="background:#e0f2fe;border:1px solid #7dd3fc;border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;font-weight:800;color:#0c4a6e;">
+                <span>Starting Point (Your GPS):</span>
+                <div style="display:flex;gap:5px;">
+                  <button type="button" class="btn btn-sky" style="padding:4px 8px;font-size:10px;" onclick="setUserStartFromGps(false)">Use My GPS</button>
+                  <button type="button" class="btn ${state.isLiveTracking?'btn-emerald':'btn-light'}" style="padding:4px 8px;font-size:10px;" onclick="toggleLiveNavTracking()">${state.isLiveTracking?'Live ON':'Live Track'}</button>
+                </div>
+              </div>
+              ${uLoc?`<div class="mono" style="font-size:11px;font-weight:700;background:#fff;padding:4px 7px;border-radius:5px;color:#0369a1;">YOU: ${uLoc.easting?`E:${uLoc.easting} N:${uLoc.northing} | `:''}${uLoc.lat.toFixed(5)}, ${uLoc.lng.toFixed(5)}</div>`:''}
+              <div style="display:grid;grid-template-columns:5fr 5fr 2fr;gap:5px;">
+                <input id="u-start-e" type="number" inputmode="numeric" value="${esc(uLoc?.easting||'')}" placeholder="My E" class="mono" style="padding:5px;border:1px solid #7dd3fc;border-radius:5px;font-size:11px;"/>
+                <input id="u-start-n" type="number" inputmode="numeric" value="${esc(uLoc?.northing||'')}" placeholder="My N" class="mono" style="padding:5px;border:1px solid #7dd3fc;border-radius:5px;font-size:11px;"/>
+                <button type="button" class="btn btn-slate" style="padding:5px;font-size:10px;justify-content:center;" onclick="setUserStartFromManualEpsg()">Set</button>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div class="field"><label style="font-size:11px;">Plot Count (N)</label><input id="b-plot-count" type="number" inputmode="numeric" min="1" max="50" class="mono" value="${state.desiredPlotCount}" oninput="state.desiredPlotCount=parseInt(this.value,10)||1;"/></div>
+              <div class="field"><label style="font-size:11px;">Start Anchor</label>${uLoc?`<div style="padding:9px;background:#e0f2fe;border:1px solid #7dd3fc;border-radius:7px;font-size:11px;font-weight:800;text-align:center;color:#0c4a6e;">Your GPS</div>`:`<select onchange="state.routeStartPlotNo=parseInt(this.value,10)||1;render();">${Array.from({length:Math.max(1,(b.plannedPlots||[]).length||state.desiredPlotCount)},(_,i)=>i+1).map(n=>`<option value="${n}" ${state.routeStartPlotNo===n?'selected':''}>Plot ${n}</option>`).join('')}</select>`}</div>
+            </div>
+            <button id="boundary-gen-btn" type="button" class="btn btn-green" style="justify-content:center;" ${boundary.length<3?'disabled':''} onclick="generateBoundaryPlotsAndRoute()">Place Plots Inside &amp; Shortest Route</button>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div class="map-viewport">
+            <div style="position:absolute;top:10px;left:10px;z-index:8;display:flex;gap:4px;background:rgba(255,255,255,.92);padding:3px 5px;border-radius:8px;border:1px solid #cbd5e1;">
+              <button type="button" style="border:none;background:none;font-weight:900;cursor:pointer;padding:2px 6px;" onclick="state.mapZoom=Math.min(16,state.mapZoom*1.4);render();">+</button>
+              <button type="button" style="border:none;background:none;font-weight:900;cursor:pointer;padding:2px 6px;" onclick="state.mapZoom=Math.max(0.35,state.mapZoom/1.4);render();">&minus;</button>
+              <button type="button" style="border:none;background:none;font-weight:800;font-size:11px;cursor:pointer;padding:2px 5px;" onclick="state.mapZoom=1;state.mapPanX=0;state.mapPanY=0;render();">Fit</button>
+            </div>
+            <div id="map-area-badge" class="map-badge-area mono">Area: <span style="color:#fcd34d;">${polyM.areaHa.toFixed(4)} ha</span> (${polyM.pointCount} pts)</div>
+            <div id="boundary-svg-host" style="width:100%;height:100%;">${renderBoundaryMapMarkup(boundary, rt.orderedPlots, state.selectedMapPlotNo, uLoc)}</div>
+          </div>
+
+          ${activePlot?`<div class="nav-hud">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+              <div>
+                <div style="font-size:10px;text-transform:uppercase;color:#38bdf8;font-weight:800;">Live Field Navigation &mdash; Stop #${activePlot.visitOrder} of ${rt.orderedPlots.length}</div>
+                <div style="font-size:14px;font-weight:900;">Navigate to Plot ${activePlot.plotNo} ${navDist!==null?`<span class="mono" style="color:#fcd34d;">(${navDist<1000?Math.round(navDist)+' m':(navDist/1000).toFixed(2)+' km'} &bull; ${Math.round(navBrg)}&deg; ${bearingToDir(navBrg)})</span>`:''}</div>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn btn-slate" ${state.navStepIdx<=0?'disabled':''} onclick="state.navStepIdx=Math.max(0,state.navStepIdx-1);state.selectedMapPlotNo=${rt.orderedPlots[Math.max(0,state.navStepIdx-1)]?.plotNo||1};render();">&larr; Prev</button>
+                <button type="button" class="btn btn-slate" ${state.navStepIdx>=rt.orderedPlots.length-1?'disabled':''} onclick="state.navStepIdx=Math.min(${rt.orderedPlots.length-1},state.navStepIdx+1);state.selectedMapPlotNo=${rt.orderedPlots[Math.min(rt.orderedPlots.length-1,state.navStepIdx+1)]?.plotNo||1};render();">Next &rarr;</button>
+              </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding-top:6px;border-top:1px solid #334155;font-size:11px;">
+              <div class="mono" style="color:#cbd5e1;">Target EPSG:5234: <strong style="color:#6ee7b7;">${activePlot.easting?`E ${activePlot.easting} / N ${activePlot.northing}`:`${activePlot.lat}, ${activePlot.lng}`}</strong></div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <a href="https://www.google.com/maps/dir/?api=1&${uLoc?`origin=${uLoc.lat},${uLoc.lng}&`:''}destination=${activePlot.lat},${activePlot.lng}&travelmode=walking" target="_blank" rel="noopener noreferrer" class="btn btn-sky" style="padding:5px 10px;font-size:11px;">Google Maps Nav</a>
+                <button type="button" class="btn btn-emerald" style="padding:5px 10px;font-size:11px;" onclick="useMapPlotInSurvey(${activePlot.plotNo})">Arrived &mdash; Open Plot ${activePlot.plotNo}</button>
+              </div>
+            </div>
+          </div>`:''}
+
+          ${rt.orderedPlots.length?`<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px;overflow-x:auto;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px;"><strong>Ordered Visit Sequence</strong><span class="mono" style="font-weight:800;color:#b45309;">Total: ${(totDist/1000).toFixed(2)} km (${Math.round(totDist)} m)</span></div>
+            <table style="width:100%;border-collapse:collapse;font-size:11px;text-align:left;">
+              <thead><tr style="background:#e2e8f0;"><th style="padding:4px;">Visit</th><th style="padding:4px;">Plot</th><th style="padding:4px;">EPSG:5234 (E / N)</th><th style="padding:4px;">Leg</th><th style="padding:4px;text-align:right;">Action</th></tr></thead>
+              <tbody>${rt.orderedPlots.map((p,i)=>`<tr style="border-top:1px solid #cbd5e1;cursor:pointer;" onclick="selectMapPlot(${p.plotNo},${i})"><td class="mono" style="padding:4px;">#${p.visitOrder}</td><td style="padding:4px;font-weight:700;">Plot ${p.plotNo}</td><td class="mono" style="padding:4px;">${p.easting?`E:${p.easting} N:${p.northing}`:`${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}`}</td><td class="mono" style="padding:4px;">${i===0?(uLoc?Math.round(p.distanceFromPrevM)+' m (You)':'Start'):Math.round(p.distanceFromPrevM)+' m'}</td><td style="padding:4px;text-align:right;"><button type="button" class="btn btn-sky" style="padding:3px 7px;font-size:10px;" onclick="event.stopPropagation();useMapPlotInSurvey(${p.plotNo})">Open</button></td></tr>`).join('')}</tbody>
+            </table>
+          </div>`:''}
+        </div>
+      </div>
+    </div></div>`;
+  }
+
+  const sheetCount=Math.max(1,Math.ceil(plot.trees.length/30)), isNill=Boolean(plot.isNillPlot);
+  let pinusHtml='';
+  if (isPinus) {
+    const rH=plot.plotRadiusM>0?Number(plot.plotRadiusM):12.62, sP=parseFloat(state.pinusSlopeInput), sD=isNaN(sP)?0:Math.min(60,Math.max(0,sP));
+    const rS=rH/Math.sqrt(Math.cos(sD*Math.PI/180)), aHa=(Math.PI*rH*rH)/10000;
+    pinusHtml=`<div class="pinus-guide">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #fde68a;padding-bottom:8px;margin-bottom:10px;">
+        <strong style="font-size:14px;color:#78350f;text-transform:uppercase;">Slope Radius Guide (Pinus Only)</strong>
+        <span id="pinus-area-badge" class="mono" style="font-size:11px;font-weight:800;background:#fef3c7;color:#78350f;border:1px solid #fcd34d;padding:3px 8px;border-radius:6px;">Horizontal Area Anchored: ${(aHa*10000).toFixed(0)} m&sup2; (${aHa.toFixed(4)} ha)</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;align-items:center;">
+        <div class="field"><label style="color:#78350f;">Slope Angle (degrees) (0&deg; &ndash; 60&deg;)</label><input id="pinus-slope-deg" type="number" inputmode="decimal" min="0" max="60" step="0.5" class="mono" style="text-align:center;font-size:18px;font-weight:800;border-color:#f59e0b;" value="${esc(state.pinusSlopeInput)}" oninput="updatePinusSlopeGuide(this.value,false)" onblur="updatePinusSlopeGuide(this.value,true)"/></div>
+        <div style="background:#fff;border:1px solid #fde68a;border-radius:8px;padding:10px;text-align:center;"><div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;">Horizontal Radius (r_horizontal)</div><div id="pinus-r-horiz" class="mono" style="font-size:20px;font-weight:800;color:#1e293b;">${rH.toFixed(2)} m</div></div>
+        <div style="background:#064e3b;color:#fff;border:2px solid #047857;border-radius:8px;padding:10px;text-align:center;"><div style="font-size:11px;font-weight:700;color:#a7f3d0;text-transform:uppercase;">Field Slope Radius to Measure (m)</div><div id="pinus-r-slope" class="mono" style="font-size:22px;font-weight:900;color:#fcd34d;">${rS.toFixed(2)} m</div></div>
+      </div>
+      <div id="pinus-slope-note" style="margin-top:8px;font-size:12px;color:#78350f;">Measure <b>${rS.toFixed(2)} m</b> along the ground slope at <b>${sD}&deg;</b> so the horizontal plot projection stays at <b>${rH.toFixed(2)} m</b> radius (${(aHa*10000).toFixed(0)} m&sup2;). Volume &amp; per-hectare calculations remain anchored to true horizontal plot area.</div>
+    </div>`;
+  }
+
+  return stepper + `
+    <div class="plot-bar">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+        <span style="font-size:11px;font-weight:800;color:#475569;text-transform:uppercase;">Survey Plots:</span>
+        ${state.plots.map((p,i)=>`<button type="button" class="plot-pill ${i===idx?'active':''} ${p.isNillPlot?'is-nil':''}" onclick="selectPlot(${i})">Plot ${p.plotNo} <span style="font-size:10px;opacity:.85;">${p.isNillPlot?'(Nill Plot)':'('+p.trees.filter(t=>t.dbhCm>0).length+' trees)'}</span></button>`).join('')}
+        <button type="button" class="btn btn-sky" onclick="addPlot()">+ Add Plot ${state.plots.length+1}</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn ${isNill?'btn-amber':'btn-light'}" style="${isNill?'':'background:#fffbeb;color:#78350f;border-color:#f59e0b;'}" onclick="toggleNillPlot(${idx})">${isNill?'Nill Plot Active (Unmark)':'Mark as Nill Plot (0 Trees)'}</button>
+        ${state.plots.length>1?`<button type="button" class="btn btn-red" onclick="removePlot(${idx})">Remove</button>`:''}
+        <span style="font-size:12px;font-weight:700;color:#64748b;">Plot ${idx+1}/${state.plots.length}</span>
+      </div>
+    </div>
+    ${pinusHtml}
+    <div class="card"><div class="card-body">
+      <div class="grid">
+        <div class="field"><label>Plot Number</label><input type="text" disabled value="PL-${String(plot.plotNo).padStart(3,'0')}" style="background:#f1f5f9;" class="mono"/></div>
+        <div class="field"><label>Plot Radius (m)</label><input type="number" inputmode="decimal" step="0.01" class="mono" value="${esc(plot.plotRadiusM)}" oninput="updatePlotMeta(${idx},'plotRadiusM',this.value)"/></div>
+        <div class="field"><label>Form Factor</label><input type="number" inputmode="decimal" step="0.01" min="0.1" max="1" class="mono" value="${esc(plot.formFactor)}" oninput="updatePlotMeta(${idx},'formFactor',this.value)"/></div>
+        <div class="field"><label>Slope Angle (&deg;)</label><input type="number" inputmode="decimal" step="0.1" class="mono" value="${esc(plot.slopeDegrees)}" oninput="updatePlotMeta(${idx},'slopeDegrees',this.value)"/></div>
+        <div class="field"><label>GPS Easting E (m)</label><input id="in-easting" type="text" inputmode="numeric" pattern="[0-9]*" class="mono" value="${esc(plot.easting?String(plot.easting).split('.')[0]:'')}" oninput="updatePlotMeta(${idx},'easting',this.value)" placeholder="e.g. 107739"/></div>
+        <div class="field"><label>GPS Northing N (m)</label><input id="in-northing" type="text" inputmode="numeric" pattern="[0-9]*" class="mono" value="${esc(plot.northing?String(plot.northing).split('.')[0]:'')}" oninput="updatePlotMeta(${idx},'northing',this.value)" placeholder="e.g. 183994"/></div>
+        ${(isPinus&&b.pinusStratificationEnabled)?`<div class="field"><label>Assigned Pinus Stratum</label><select onchange="updatePlotMeta(${idx},'stratumId',this.value)"><option value="">-- Unassigned --</option>${b.pinusStrata.map(st=>`<option value="${esc(st.id)}" ${plot.stratumId===st.id?'selected':''}>${esc(st.name)}</option>`).join('')}</select></div>`:''}
+      </div>
+      <div class="gps-box">
+        <div style="flex:1;min-width:210px;"><div><strong>Auto GPS (EPSG:5234 Kandawala Grid):</strong> Whole-number E / N; editable manually anytime.</div><div id="gps-status-msg" class="gps-status-badge gps-status-${state.gpsStatus.type||'success'}" style="${state.gpsStatus.text?'display:inline-block;':'display:none;'}">${esc(state.gpsStatus.text)}</div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-emerald" onclick="captureLiveGps(${idx},false)">Refresh Live GPS</button><button type="button" class="btn btn-light" onclick="state.showWgsConverter=!state.showWgsConverter;render();">WGS84 Lat/Lon Input</button></div>
+        ${state.showWgsConverter?`<div style="width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:8px;padding-top:8px;border-top:1px solid #a7f3d0;"><div class="field"><label>Latitude (&deg;N)</label><input id="wgs-lat" type="number" inputmode="decimal" step="any" placeholder="6.8523"/></div><div class="field"><label>Longitude (&deg;E)</label><input id="wgs-lon" type="number" inputmode="decimal" step="any" placeholder="79.9400"/></div><div style="display:flex;align-items:flex-end;"><button type="button" class="btn btn-green" style="width:100%;justify-content:center;padding:11px;" onclick="convertManualWgs84(${idx})">Convert to EPSG:5234</button></div></div>`:''}
+      </div>
+    </div></div>
+
+    <div class="card">
+      <div class="dark-bar">
+        <div><div style="font-size:14px;font-weight:800;text-transform:uppercase;">Plot ${plot.plotNo} Tree Measurements ${isNill?'<span style="background:#d97706;padding:2px 6px;border-radius:4px;font-size:10px;margin-left:6px;">NILL PLOT</span>':''}</div><div style="font-size:11px;color:#cbd5e1;">${isNill?'0 trees recorded; included in block averages.':'Enter DBH (cm) & Height (m) ('+sheetCount+' sheet'+(sheetCount>1?'s':'')+')'}</div></div>
+        <div class="mono" style="display:flex;flex-wrap:wrap;gap:6px;">
+          <div class="stat-chip">Trees: <b id="stat-trees" style="color:#86efac;">${calc.totalTrees}</b></div>
+          <div class="stat-chip">H_mean: <b id="stat-height" style="color:#7dd3fc;">${Math.round(calc.calculatedMeanHeightM)} m</b></div>
+          <div class="stat-chip">BA: <b id="stat-ba" style="color:#fcd34d;">${calc.totalBasalAreaM2.toFixed(4)} m²</b></div>
+          <div class="stat-chip">Vol: <b id="stat-vol" style="color:#fff;">${calc.totalTimberVolumeM3.toFixed(4)} m³</b></div>
+        </div>
+      </div>
+      ${isNill?`<div style="padding:28px 18px;background:#fffbeb;text-align:center;"><div style="font-size:16px;font-weight:800;color:#78350f;margin-bottom:6px;">Plot ${plot.plotNo} is a NILL PLOT (0 Trees)</div><div style="font-size:12px;color:#92400e;margin-bottom:14px;">Counted as 0 trees, 0 BA, 0 Volume in final block averages.</div><button type="button" class="btn btn-light" onclick="toggleNillPlot(${idx})">Unmark Nill Plot</button> <button type="button" class="btn btn-emerald" onclick="goToNextOrCreatePlot()">${idx<state.plots.length-1?'Go to Plot '+state.plots[idx+1].plotNo:'Create Plot '+(state.plots.length+1)} &rarr;</button></div>`:`
+        <div class="fast-banner">
+          <div><strong>Fast Entry:</strong> Press <b>ENTER / NEXT</b> to jump <b>DBH &rarr; Height &rarr; Next Tree DBH</b>.</div>
+          <div style="display:flex;gap:6px;"><button type="button" class="btn ${state.treeViewMode==='vertical'?'btn-amber':'btn-light'}" onclick="state.treeViewMode='vertical';render();">Vertical Large View</button><button type="button" class="btn ${state.treeViewMode==='table'?'btn-amber':'btn-light'}" onclick="state.treeViewMode='table';render();">Dual Table View</button></div>
+        </div>
+        ${state.treeViewMode==='vertical'?`<div class="tree-cards">${plot.trees.map((t,ti)=>{
+          const isAC=state.activeCursor?.treeNo===t.treeNo, isDC=isAC&&state.activeCursor.field==='dbh', isHC=isAC&&state.activeCursor.field==='height';
+          const ek=plot.id+'-'+t.treeNo, ex=Boolean(state.expandedExtras[ek]), hx=Boolean(t.isDamaged||(t.remarks&&t.remarks.trim()));
+          return (ti%30===0&&sheetCount>1?`<div style="background:#1e293b;color:#fff;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:800;display:flex;justify-content:space-between;"><span>PLOT ${plot.plotNo} — SHEET ${Math.floor(ti/30)+1}</span><span class="mono" style="color:#34d399;">Trees ${ti+1}–${ti+30}</span></div>`:'')+
+          `<div id="tree-card-${t.treeNo}" class="tree-card ${isAC?'is-active-card':''}">
+            <div class="tree-card-top"><div style="display:flex;align-items:center;gap:6px;"><span class="tree-badge">Tree ${t.treeNo}</span><span class="card-cursor-pill">Cursor</span></div><span class="mono">BA: <b id="ba-${t.treeNo}">${t.basalAreaM2?t.basalAreaM2.toFixed(4):'0.0000'}</b> | Vol: <b id="vol-${t.treeNo}">${t.timberVolumeM3?t.timberVolumeM3.toFixed(4):'0.0000'}</b></span></div>
+            <div class="tree-inputs">
+              <div class="field"><div class="field-label-row"><label style="color:#92400e;">DBH (cm)</label><span id="cursor-tag-dbh-${t.treeNo}" class="cursor-tag ${isDC?'visible':''}">Typing</span></div><input id="in-dbh-${t.treeNo}" class="dbh-input mono ${isDC?'is-cursor':''}" type="number" inputmode="decimal" enterkeyhint="next" step="0.1" value="${t.dbhCm??''}" onfocus="onTreeFieldFocus(${t.treeNo},'dbh')" oninput="updateTreeField(${idx},${t.treeNo},'dbhCm',this.value)" onkeydown="handleTreeKeyDown(event,${t.treeNo},'dbh')" placeholder="—"/></div>
+              <div class="field"><div class="field-label-row"><label style="color:#065f46;">Height (m)</label><span id="cursor-tag-height-${t.treeNo}" class="cursor-tag ${isHC?'visible':''}">Typing</span></div><input id="in-ht-${t.treeNo}" class="ht-input mono ${isHC?'is-cursor':''}" type="number" inputmode="decimal" enterkeyhint="next" step="0.1" value="${t.heightM??''}" onfocus="onTreeFieldFocus(${t.treeNo},'height')" oninput="updateTreeField(${idx},${t.treeNo},'heightM',this.value)" onkeydown="handleTreeKeyDown(event,${t.treeNo},'height')" placeholder="—"/></div>
+            </div>
+            <button type="button" tabindex="-1" class="extra-toggle-btn ${hx?'has-data':''}" onclick="toggleTreeExtra(${idx},${t.treeNo},false)">${ex?'Hide Remarks':esc(hx?((t.isDamaged?'Damaged':'')+(t.isDamaged&&t.remarks?' • ':'')+(t.remarks||'')+' (Edit)'):'+ Damage / Remarks')}</button>
+            ${ex?`<div class="extra-box"><div style="display:flex;justify-content:space-between;align-items:center;"><label style="font-size:12px;font-weight:700;"><input type="checkbox" tabindex="-1" ${t.isDamaged?'checked':''} onchange="updateTreeField(${idx},${t.treeNo},'isDamaged',this.checked)"/> Damaged Tree</label><button type="button" tabindex="-1" class="btn btn-sky" style="padding:4px 8px;font-size:11px;" onclick="toggleTreeExtra(${idx},${t.treeNo},true)">Done &rarr; Next</button></div><input id="in-rem-${t.treeNo}" type="text" tabindex="-1" value="${esc(t.remarks)}" oninput="updateTreeField(${idx},${t.treeNo},'remarks',this.value)" placeholder="Remark..." style="padding:8px;border:1px solid #cbd5e1;border-radius:6px;"/></div>`:''}
+          </div>`;
+        }).join('')}</div>`:`<div class="tree-table-wrap"><table class="tree-table"><thead><tr><th>No</th><th>DBH</th><th>Height</th><th>BA</th><th>Vol</th><th>Notes</th><th class="split-col">No</th><th>DBH</th><th>Height</th><th>BA</th><th>Vol</th><th>Notes</th></tr></thead><tbody>
+          ${Array.from({length:sheetCount},(_,sI)=>{const b0=sI*30, hdr=sheetCount>1?`<tr><td colspan="12" style="background:#2c3e50;color:#fff;font-weight:800;text-align:left;padding:7px;">PLOT ${plot.plotNo} — SHEET ${sI+1} (${b0+1}–${b0+30})</td></tr>`:'';
+          return hdr+Array.from({length:15},(__,r)=>{const t1=plot.trees[b0+r],t2=plot.trees[b0+r+15],nc=t=>{const ek=plot.id+'-'+t.treeNo,ex=Boolean(state.expandedExtras[ek]),hx=Boolean(t.isDamaged||(t.remarks&&t.remarks.trim()));if(ex)return`<div style="display:flex;flex-direction:column;gap:3px;text-align:left;"><div style="display:flex;justify-content:space-between;font-size:11px;"><label><input type="checkbox" tabindex="-1" ${t.isDamaged?'checked':''} onchange="updateTreeField(${idx},${t.treeNo},'isDamaged',this.checked)"/> Dmg</label><button type="button" tabindex="-1" style="background:#2563eb;color:#fff;border:none;border-radius:4px;padding:2px 6px;font-size:10px;" onclick="toggleTreeExtra(${idx},${t.treeNo},false)">Done</button></div><input id="in-rem-${t.treeNo}" type="text" tabindex="-1" value="${esc(t.remarks)}" oninput="updateTreeField(${idx},${t.treeNo},'remarks',this.value)" placeholder="Note"/></div>`;return`<button type="button" tabindex="-1" class="extra-toggle-btn ${hx?'has-data':''}" style="margin:0;width:100%;padding:5px;font-size:11px;" onclick="toggleTreeExtra(${idx},${t.treeNo},false)">${hx?esc((t.isDamaged?'[Dmg] ':'')+(t.remarks||'')):'+ Note'}</button>`;};
+          const rowC=(t,sc)=>`<td id="tbl-no-${t.treeNo}" ${sc?'class="split-col"':''} style="font-weight:800;background:#f8fafc;">${t.treeNo}</td><td><input id="in-dbh-${t.treeNo}" class="dbh-input mono" type="number" inputmode="decimal" step="0.1" value="${t.dbhCm??''}" onfocus="onTreeFieldFocus(${t.treeNo},'dbh')" oninput="updateTreeField(${idx},${t.treeNo},'dbhCm',this.value)" onkeydown="handleTreeKeyDown(event,${t.treeNo},'dbh')"/></td><td><input id="in-ht-${t.treeNo}" class="ht-input mono" type="number" inputmode="decimal" step="0.1" value="${t.heightM??''}" onfocus="onTreeFieldFocus(${t.treeNo},'height')" oninput="updateTreeField(${idx},${t.treeNo},'heightM',this.value)" onkeydown="handleTreeKeyDown(event,${t.treeNo},'height')"/></td><td class="mono" style="font-size:11px;" id="tba-${t.treeNo}">${t.basalAreaM2?t.basalAreaM2.toFixed(4):'—'}</td><td class="mono" style="font-size:11px;" id="tvol-${t.treeNo}">${t.timberVolumeM3?t.timberVolumeM3.toFixed(4):'—'}</td><td>${nc(t)}</td>`;
+          return `<tr>${rowC(t1,0)}${rowC(t2,1)}</tr>`;}).join('');}).join('')}
+        </tbody></table></div>`}
+        <div style="padding:12px 14px;background:#f8fafc;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-light" ${idx===0?'disabled':''} onclick="selectPlot(${idx-1})">&larr; Previous Plot</button><button type="button" class="btn btn-sky" onclick="addMoreTreesSheet(${idx})">+ Add More Trees (Sheet ${sheetCount+1})</button></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-slate" onclick="goToNextOrCreatePlot()">${idx<state.plots.length-1?'Next Plot':'Next Plot (Plot '+(state.plots.length+1)+')'} &rarr;</button><button type="button" class="btn btn-green" onclick="openModal('finish')">Finish Survey</button></div>
+        </div>
+      `}
+    </div>`;
+}
+
+function renderSignaturesBlock() {
+  const s = state.blockInfo.signatures;
+  return `<div class="sig-grid">${[['Coupe Officer 1',s.coupeOfficer1],['Coupe Officer 2',s.coupeOfficer2],['Assistant Regional Manager',s.assistantRegionalManager],['Deputy Regional Manager',s.deputyRegionalManager]].map(([l,r])=>`<div class="sig-box"><div><strong>${l}</strong></div><div>Name: ${esc(r.name||'________________')}</div><div>Date: ${esc(r.date||'__________')}</div><div style="border-top:1px dotted #000;margin-top:10px;padding-top:2px;">Signature: ${esc(r.signature)}</div></div>`).join('')}</div>`;
+}
+
+function renderPrintView() {
+  const b=state.blockInfo, sum=calculateBlockSummary(), strat=calculateStratifiedPinusSummary(), reportPlots=sum.plotResults.length?sum.plotResults:state.plots.map(p=>({plot:p,calc:calculatePlotMetrics(p)})), totalPages=getTotalPdfPageCount(), isDense=sum.assessedCount>8;
+  const f12 = `<div class="stc-form-container ${isDense?'is-dense-plots':''}">
+    <div><div style="display:flex;justify-content:space-between;font-size:10pt;"><span><strong>Form: STC/F1/2</strong></span><span>State Timber Corporation</span></div><div class="stc-title-center" style="font-size:14pt;margin:4px 0;text-decoration:underline;">SUMMARY OF THE BLOCK OF FOREST PLANTATION</div></div>
+    <div class="stc-fill-section" style="flex:3.2 1 auto;"><div class="stc-section-bar">Section 1: Block Information</div><div class="stc-fill-table-wrap"><table class="stc-fill-table" style="font-size:10pt;"><tr><td><strong>Division:</strong> ${esc(b.division)}</td><td><strong>Range:</strong> ${esc(b.range)}</td><td><strong>Beat:</strong> ${esc(b.beat)}</td></tr><tr><td><strong>Plantation:</strong> ${esc(b.plantation)}</td><td><strong>Block / Sub:</strong> ${esc(b.block)} / ${esc(b.subBlock)}</td><td><strong>Extent (ha):</strong> ${Number(b.extentHa).toFixed(2)}</td></tr><tr><td><strong>Primary Species:</strong> ${esc(b.primarySpecies)}</td><td><strong>Felling System:</strong> ${esc(b.fellingSystem)}</td><td><strong>Assessed Plots:</strong> ${sum.assessedCount}</td></tr></table></div></div>
+    <div class="stc-fill-section" style="flex:${Math.max(6,Math.min(11,sum.assessedCount+2))} 1 auto;"><div class="stc-section-bar">Section 2: Summary of Sample Plots (Assessed Plots incl. Nill)</div><div class="stc-fill-table-wrap"><table class="stc-fill-table" style="text-align:center;font-size:${isDense?'8.8pt':'9.8pt'};"><thead><tr style="background:#f3f4f6;"><th>Plot</th><th>Slope</th><th>Trees</th><th>Damaged</th><th>Mean DBH</th><th>Mean Ht</th><th>BA (m&sup2;)</th><th>Vol (m&sup3;)</th></tr></thead><tbody>${sum.plotResults.map(({plot,calc})=>`<tr><td>${plot.plotNo}${plot.isNillPlot?' (Nil)':''}</td><td>${plot.slopeDegrees}</td><td>${plot.isNillPlot?'0 (Nil)':calc.totalTrees}</td><td>${calc.damagedTrees}</td><td>${calc.meanDbhCm.toFixed(2)}</td><td>${calc.calculatedMeanHeightM.toFixed(1)}</td><td>${calc.totalBasalAreaM2.toFixed(4)}</td><td>${calc.totalTimberVolumeM3.toFixed(4)}</td></tr>`).join('')}<tr style="font-weight:bold;background:#f3f4f6;"><td>Average</td><td>${sum.avgSlope.toFixed(1)}</td><td>${sum.avgTrees.toFixed(1)}</td><td>${sum.avgDamaged.toFixed(1)}</td><td>${sum.avgMeanDbh.toFixed(2)}</td><td>${sum.avgMeanHeight.toFixed(1)}</td><td>${sum.avgBA.toFixed(4)}</td><td>${sum.avgVol.toFixed(4)}</td></tr></tbody></table></div></div>
+    <div class="stc-fill-section" style="flex:3.4 1 auto;"><div class="stc-section-bar">Section 3: Block Harvest Estimation</div><div class="stc-fill-table-wrap"><table class="stc-fill-table" style="font-size:10.5pt;"><tr><td><strong>Trees / ha:</strong> ${Math.round(sum.treesPerHa)}</td><td><strong>Basal Area / ha:</strong> ${sum.baPerHa.toFixed(3)} m&sup2;/ha</td><td><strong>Volume / ha:</strong> ${sum.volPerHa.toFixed(3)} m&sup3;/ha</td></tr><tr><td><strong>Damaged %:</strong> ${sum.damagedPct.toFixed(1)}%</td><td><strong>Est. Trees:</strong> ${sum.totalHarvestTrees}</td><td><strong>Est. Total Harvest:</strong> <b>${sum.totalHarvestVol.toFixed(2)} m&sup3;</b></td></tr></table></div></div>
+    <div class="stc-fill-section" style="flex:3.2 1 auto;"><div class="stc-section-bar">Section 4: Certification &amp; Signatures</div>${renderSignaturesBlock()}</div>
+  </div>`;
+
+  const f12s = strat ? `<div class="stc-form-container">
+    <div><div style="display:flex;justify-content:space-between;font-size:10pt;"><span><strong>Form: STC/F1/2-S</strong></span><span>State Timber Corporation</span></div><div class="stc-title-center" style="font-size:13.5pt;margin:4px 0;text-decoration:underline;">STRATIFIED PINUS UNDER-BARK VOLUME SUMMARY</div></div>
+    <div class="stc-fill-section" style="flex:2 1 auto;"><div class="stc-section-bar">Section 1: Plantation &amp; Stratification Reference</div><div class="stc-fill-table-wrap"><table class="stc-fill-table" style="font-size:9.5pt;"><tr><td><strong>Plantation:</strong> ${esc(b.plantation)}</td><td><strong>Block:</strong> ${esc(b.block)}</td><td><strong>Total Strata Area:</strong> ${strat.totalAreaHa.toFixed(2)} ha</td></tr></table></div></div>
+    <div class="stc-fill-section" style="flex:6 1 auto;"><div class="stc-section-bar">Section 2: Pinus Stratum Under-Bark Breakdown</div><div class="stc-fill-table-wrap"><table class="stc-fill-table" style="text-align:center;font-size:9pt;"><thead><tr style="background:#f3f4f6;"><th>Stratum</th><th>Area(ha)</th><th>f</th><th>Bark%</th><th>Plots</th><th>Vol/ha UB</th><th>Total UB (m&sup3;)</th><th>Total UB (ft&sup3;)</th></tr></thead><tbody>${strat.results.map(r=>`<tr><td style="text-align:left;font-weight:bold;">${esc(r.stratum.name)}</td><td>${Number(r.stratum.areaHa).toFixed(2)}</td><td>${Number(r.stratum.formFactor).toFixed(2)}</td><td>${Number(r.stratum.barkDeductionPct).toFixed(1)}%</td><td>${r.assessedCount}</td><td>${r.volPerHaUB.toFixed(3)}</td><td><b>${r.stUB.toFixed(2)}</b></td><td><b>${Math.round(r.stUBFt3).toLocaleString()}</b></td></tr>`).join('')}<tr style="font-weight:bold;background:#e5e7eb;"><td style="text-align:left;">TOTAL PLANTATION</td><td>${strat.totalAreaHa.toFixed(2)}</td><td>—</td><td>—</td><td>${sum.assessedCount}</td><td>${strat.totalAreaHa>0?(strat.totalUnderBarkM3/strat.totalAreaHa).toFixed(3):'0.000'}</td><td>${strat.totalUnderBarkM3.toFixed(2)} m&sup3;</td><td>${Math.round(strat.totalUnderBarkFt3).toLocaleString()} ft&sup3;</td></tr></tbody></table></div></div>
+    <div class="stc-fill-section" style="flex:3 1 auto;"><div class="stc-section-bar">Section 3: Consolidated Plantation Under-Bark Timber Volume</div><div class="stc-fill-table-wrap"><table class="stc-fill-table" style="font-size:10pt;"><tr><td><strong>Total Over-Bark Volume:</strong> ${strat.totalOverBarkM3.toFixed(2)} m&sup3;</td><td><strong>Total Under-Bark (m&sup3;):</strong> <b>${strat.totalUnderBarkM3.toFixed(2)} m&sup3;</b></td><td><strong>Total Under-Bark (ft&sup3;):</strong> <b>${Math.round(strat.totalUnderBarkFt3).toLocaleString()} ft&sup3;</b></td></tr></table></div></div>
+    <div class="stc-fill-section" style="flex:3 1 auto;"><div class="stc-section-bar">Section 4: Certification &amp; Signatures</div>${renderSignaturesBlock()}</div>
+  </div>` : '';
+
+  const f11 = reportPlots.map(({plot,calc})=>{
+    const sheets=getPlotSheetCount(plot), isNill=Boolean(plot.isNillPlot);
+    return Array.from({length:sheets},(_,sI)=>{const stNo=sI*30+1, eNo=sI*30+30;return`<div class="stc-form-container">
+      <div><div style="display:flex;justify-content:space-between;font-size:9.5pt;"><span><strong>Form: STC/F1/1</strong></span><span>Plot ${plot.plotNo}${isNill?' [NILL]':(sheets>1?' ('+(sI+1)+'/'+sheets+')':'')}</span></div><div class="stc-title-center" style="font-size:13.5pt;margin:3px 0;text-decoration:underline;">PLOT ASSESSMENT FORM (SAMPLE SURVEY)</div></div>
+      <div class="stc-fill-section" style="flex:2.2 1 auto;"><div class="stc-fill-table-wrap"><table class="stc-fill-table" style="font-size:9.5pt;"><tr><td><strong>Division:</strong> ${esc(b.division)}</td><td><strong>Range:</strong> ${esc(b.range)}</td><td><strong>Plantation:</strong> ${esc(b.plantation)}</td><td><strong>Block:</strong> ${esc(b.block)}</td></tr><tr><td><strong>Plot No:</strong> ${plot.plotNo}${isNill?' (Nil)':''}</td><td><strong>FF:</strong> ${plot.formFactor}</td><td><strong>Slope:</strong> ${plot.slopeDegrees}&deg;</td><td><strong>GPS (EPSG:5234):</strong> E ${esc(plot.easting?String(plot.easting).split('.')[0]:'—')} / N ${esc(plot.northing?String(plot.northing).split('.')[0]:'—')}</td></tr></table></div></div>
+      <div class="stc-fill-section" style="flex:10.5 1 auto;"><div class="stc-section-bar">Section 2: Tree Measurements (${stNo}–${eNo})${isNill?' — NILL PLOT':''}</div><div class="stc-fill-table-wrap"><table class="stc-fill-table" style="text-align:center;font-size:9pt;"><colgroup><col style="width:7%"/><col style="width:10%"/><col style="width:11%"/><col style="width:11%"/><col style="width:11%"/><col style="width:7%"/><col style="width:10%"/><col style="width:11%"/><col style="width:11%"/><col style="width:11%"/></colgroup><thead><tr style="background:#f3f4f6;"><th>No</th><th>dbh</th><th>BA(m&sup2;)</th><th>Vol(m&sup3;)</th><th>Rem</th><th class="split-border">No</th><th>dbh</th><th>BA(m&sup2;)</th><th>Vol(m&sup3;)</th><th>Rem</th></tr></thead><tbody>${Array.from({length:15},(_,r)=>{const t1=plot.trees.find(t=>t.treeNo===stNo+r)||{treeNo:stNo+r,dbhCm:null},t2=plot.trees.find(t=>t.treeNo===stNo+r+15)||{treeNo:stNo+r+15,dbhCm:null};return`<tr><td style="font-weight:bold;background:#f8fafc;">${t1.treeNo}</td><td>${!isNill&&t1.dbhCm!==null?t1.dbhCm.toFixed(1):''}</td><td>${!isNill&&t1.basalAreaM2?t1.basalAreaM2.toFixed(4):''}</td><td>${!isNill&&t1.timberVolumeM3?t1.timberVolumeM3.toFixed(4):''}</td><td>${isNill?(r===0?'Nill Plot':''):esc(t1.remarks||(t1.isDamaged?'Dmg':''))}</td><td class="split-border" style="font-weight:bold;background:#f8fafc;">${t2.treeNo}</td><td>${!isNill&&t2.dbhCm!==null?t2.dbhCm.toFixed(1):''}</td><td>${!isNill&&t2.basalAreaM2?t2.basalAreaM2.toFixed(4):''}</td><td>${!isNill&&t2.timberVolumeM3?t2.timberVolumeM3.toFixed(4):''}</td><td>${isNill?'':esc(t2.remarks||(t2.isDamaged?'Dmg':''))}</td></tr>`;}).join('')}<tr style="font-weight:bold;background:#f3f4f6;"><td colspan="5">Trees: ${calc.totalTrees} | Mean DBH: ${calc.meanDbhCm.toFixed(2)} cm</td><td class="split-border" colspan="5">BA: ${calc.totalBasalAreaM2.toFixed(4)} m&sup2; | Vol: ${calc.totalTimberVolumeM3.toFixed(4)} m&sup3;</td></tr></tbody></table></div></div>
+      <div class="stc-fill-section" style="flex:4.5 1 auto;"><div class="stc-section-bar">Section 3: Tree Height &amp; Dominant Height</div><div class="stc-fill-table-wrap"><table class="stc-fill-table" style="text-align:center;font-size:9pt;"><thead><tr style="background:#f3f4f6;"><th>Dom No</th><th>DBH</th><th>Ht(m)</th><th class="split-border">Sample No</th><th>Ht(m)</th><th class="split-border">Sample No</th><th>Ht(m)</th></tr></thead><tbody>${Array.from({length:5},(_,i)=>{const d=isNill?null:(calc.domTrees[i]||null),s1=calc.samplePositions[i],s2=calc.samplePositions[i+5],t1=plot.trees.find(t=>t.treeNo===s1),t2=plot.trees.find(t=>t.treeNo===s2);return`<tr><td>${d?d.treeNo:''}</td><td>${d?d.dbhCm.toFixed(1):''}</td><td>${d&&d.heightM?d.heightM.toFixed(1):''}</td><td class="split-border">${s1}</td><td>${!isNill&&t1&&t1.heightM?t1.heightM.toFixed(1):''}</td><td class="split-border">${s2}</td><td>${!isNill&&t2&&t2.heightM?t2.heightM.toFixed(1):''}</td></tr>`;}).join('')}<tr style="font-weight:bold;background:#f3f4f6;"><td colspan="3">Top 5 Distinct DBH</td><td class="split-border" colspan="4">Calculated Mean Height (H_mean): ${calc.calculatedMeanHeightM.toFixed(1)} m</td></tr></tbody></table></div></div>
+      <div class="stc-fill-section" style="flex:2.5 1 auto;">${renderSignaturesBlock()}</div>
+    </div>`;}).join('');
+  }).join('');
+
+  return `<div class="stepper-bar no-print"><div><div style="font-size:15px;font-weight:800;">Complete STC PDF Download, WhatsApp Share &amp; Print Package</div><div style="font-size:12px;color:#cbd5e1;">Generates ${totalPages} A4 pages (STC/F1/2 Summary + assessed STC/F1/1 sheets).</div></div><div style="display:flex;flex-wrap:wrap;gap:8px;"><button type="button" class="btn btn-amber" onclick="shareWhatsApp()">SHARE ALL PDFs (WHATSAPP)</button><button type="button" class="btn btn-green" onclick="downloadPdfReport()">DOWNLOAD PDF (${totalPages} PAGES)</button><button type="button" class="btn btn-slate" onclick="window.print()">PRINT (CTRL+P)</button></div></div>${f12}${f12s}${f11}`;
+}
+
+function renderModal() {
+  const root = $('modal-root'); if(!root)return;
+  if(!state.activeModal){root.innerHTML='';return;}
+  if(state.activeModal==='officers'){
+    const s=state.blockInfo.signatures, roles=[['coupeOfficer1','Coupe Officer 1'],['coupeOfficer2','Coupe Officer 2'],['assistantRegionalManager','Assistant Regional Manager'],['deputyRegionalManager','Deputy Regional Manager']];
+    root.innerHTML=`<div class="modal-backdrop"><div class="modal-box"><div class="modal-head" style="background:#0f172a;"><span>Section 4: Official Officers &amp; Signatures</span><button type="button" class="btn btn-glass" style="padding:4px 9px;" onclick="closeModal()">&times;</button></div><div class="modal-body" style="display:flex;flex-direction:column;gap:10px;">${roles.map(([k,l])=>`<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px;"><div style="font-weight:800;font-size:13px;margin-bottom:6px;">${l}</div><div class="grid" style="grid-template-columns:1fr 1fr 1fr;gap:8px;"><div class="field"><label style="font-size:11px;">Full Name</label><input type="text" value="${esc(s[k].name)}" oninput="updateSig('${k}','name',this.value)"/></div><div class="field"><label style="font-size:11px;">Date</label><input type="date" value="${esc(s[k].date)}" oninput="updateSig('${k}','date',this.value)"/></div><div class="field"><label style="font-size:11px;">Signature Mark</label><input type="text" value="${esc(s[k].signature)}" oninput="updateSig('${k}','signature',this.value)"/></div></div></div>`).join('')}</div><div class="modal-foot"><button type="button" class="btn btn-slate" onclick="closeModal();render();">Apply &amp; Save</button></div></div></div>`;
+  } else if(state.activeModal==='validation'){
+    const m=getMissingItems();
+    root.innerHTML=`<div class="modal-backdrop"><div class="modal-box"><div class="modal-head" style="background:${m.length?'#d97706':'#16a34a'};"><span>${m.length?'Survey Data Missing':'All Required Data Complete'}</span><button type="button" class="btn btn-glass" style="padding:4px 9px;" onclick="closeModal()">&times;</button></div><div class="modal-body" style="display:flex;flex-direction:column;gap:8px;">${m.length===0?'<div style="font-size:13px;color:#166534;font-weight:700;">All required block info and plot measurements are present.</div>':m.map(x=>`<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;"><div><div style="font-weight:800;font-size:12px;">${esc(x.title)}</div><div style="font-size:11px;color:#64748b;">${esc(x.desc)}</div></div><button type="button" class="btn btn-green" onclick="closeModal();state.activeTab='wizard';state.wizardStep='${x.step}';state.currentPlotIdx=${x.plotIdx};render();">Enter Data &rarr;</button></div>`).join('')}</div><div class="modal-foot"><button type="button" class="btn btn-light" onclick="closeModal()">Close</button></div></div></div>`;
+  } else if(state.activeModal==='finish'){
+    const cnt=state.plots.filter(isPlotAssessed).length;
+    root.innerHTML=`<div class="modal-backdrop"><div class="modal-box" style="max-width:440px;"><div class="modal-head" style="background:#16a34a;"><span>Finish Survey &amp; View Reports</span><button type="button" class="btn btn-glass" style="padding:4px 9px;" onclick="closeModal()">&times;</button></div><div class="modal-body" style="font-size:13px;"><p style="margin-top:0;">Compile final averages and view <strong>STC/F1/2</strong> &amp; <strong>STC/F1/1</strong> A4 reports?</p><div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px;font-size:12px;"><div><strong>Assessed Plots (incl. Nill):</strong> ${cnt} of ${state.plots.length} Plots</div><div><strong>Plantation:</strong> ${esc(state.blockInfo.plantation||'—')} (${esc(state.blockInfo.block||'—')})</div></div></div><div class="modal-foot"><button type="button" class="btn btn-light" onclick="closeModal()">Continue Editing</button><button type="button" class="btn btn-green" onclick="closeModal();switchTab('print');">Yes, View A4 Report</button></div></div></div>`;
+  } else if(state.activeModal==='plot_count_prompt'){
+    const m = calculatePolygonMetrics(state.blockInfo.boundaryCoords||[]), uLoc = state.blockInfo.userStartLocation;
+    root.innerHTML=`<div class="modal-backdrop"><div class="modal-box" style="max-width:440px;"><div class="modal-head" style="background:#064e3b;"><span>Boundary Marked (${m.areaHa.toFixed(4)} ha)</span><button type="button" class="btn btn-glass" style="padding:4px 9px;" onclick="closeModal()">&times;</button></div><div class="modal-body" style="font-size:13px;display:flex;flex-direction:column;gap:12px;"><div style="font-weight:700;color:#1e293b;">How many sample plots do you need inside this plantation?</div><input id="modal-plot-count" type="number" inputmode="numeric" min="1" max="50" class="mono" value="${state.desiredPlotCount}" style="width:100%;padding:10px;font-size:20px;font-weight:900;text-align:center;border:2px solid #059669;border-radius:10px;"/><div style="background:#e0f2fe;border:1px solid #7dd3fc;border-radius:8px;padding:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;"><span><b>Route Start:</b> ${uLoc?`Your GPS (E:${uLoc.easting||'?'} N:${uLoc.northing||'?'})`:'Not set (starts at Plot 1)'}</span><button type="button" class="btn btn-sky" style="padding:4px 8px;font-size:10px;" onclick="setUserStartFromGps(false)">Capture My GPS</button></div></div><div class="modal-foot"><button type="button" class="btn btn-light" onclick="closeModal()">Cancel</button><button type="button" class="btn btn-green" onclick="generateBoundaryPlotsAndRoute($('modal-plot-count')?.value)">Place Plots &amp; Navigate</button></div></div></div>`;
+  }
+}
+
+function render(){ $('app-root').innerHTML=state.activeTab==='wizard'?renderWizard():renderPrintView(); updateHeaderStatus(); updateCursorVisuals(); renderModal(); updateDeviceAndOnline(); }
+render();
+</script>
+</body>
+</html>

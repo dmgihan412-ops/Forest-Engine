@@ -1,0 +1,6 @@
+{
+  "name": "STC Forestry",
+  "description": "State Timber Corporation Forestry Sample Survey Processing and Official A4 Report Generator",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

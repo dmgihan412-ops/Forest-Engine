@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">STC Forestry</string>
+    <string name="brand_title">State Timber Corporation</string>
+    <string name="brand_subtitle">Forestry Data Processing Engine</string>
+    <string name="tab_data_entry">Data Entry</string>
+    <string name="tab_a4_report">A4 Report</string>
+    <string name="tab_arm_admin">ARM / Admin</string>
+    <string name="step_topics">1. Topics</string>
+    <string name="step_map">2. Boundary Map</string>
+    <string name="step_plots">3. Plot Data</string>
+    <string name="role_coupe_officer">Coupe Officer</string>
+    <string name="role_arm">Assistant Regional Manager</string>
+    <string name="role_drm">Deputy Regional Manager</string>
+    <string name="restricted_title">Access Restricted</string>
+    <string name="restricted_desc">Coupe Officer role is strictly restricted from accessing Assistant Regional Manager and Admin interfaces.</string>
+    <string name="pc_transfer_title">Windows PC &amp; Full Backup (.json)</string>
+    <string name="pc_transfer_desc">Export all saved plantations &amp; current survey to open directly on your Windows PC without losing any data.</string>
+    <string name="export_all_for_pc">Export All Data for Windows PC</string>
+    <string name="export_current_survey">Export Current Survey</string>
+    <string name="import_backup_or_survey">Import / Restore (.json)</string>
+</resources>
